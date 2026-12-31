@@ -179,9 +179,6 @@ def IsReferencePoint (p : Fin 10 → ℝ) : Prop :=
 
 ## Building
 
-> The files of the release `certificates` are being uploaded at the moment. Until all of them are there,
-> `Certificates/unpack.py` stops and names the archives that are missing.
-
 The project uses Lean 4.33.1. The dependencies are pinned in
 [lake-manifest.json](lake-manifest.json). To fetch and unpack the certificates and to compile both
 showcase files with everything that they import, run
