@@ -1,0 +1,66 @@
+module
+public import T31.RackCheck
+public import T31.Certificates.Cart.Cart5
+public import T31.Certificates.MarketMap.MarketMap5
+set_option Elab.async false
+set_option maxHeartbeats 0
+set_option maxRecDepth 22000
+open G16 G16.Zone
+namespace ProofGrid5
+open G16.Bridge.Markets
+private theorem p0 : Scope (checkTarget trays retrieve row5 common5) 0 256 := tested (n:=256) 256 rfl (by decide +kernel)
+private theorem p256 : Scope (checkTarget trays retrieve row5 common5) 256 512 := tested (n:=256) 512 rfl (by decide +kernel)
+private theorem p512 : Scope (checkTarget trays retrieve row5 common5) 512 768 := tested (n:=256) 768 rfl (by decide +kernel)
+private theorem p768 : Scope (checkTarget trays retrieve row5 common5) 768 1024 := tested (n:=256) 1024 rfl (by decide +kernel)
+private theorem p1024 : Scope (checkTarget trays retrieve row5 common5) 1024 1280 := tested (n:=256) 1280 rfl (by decide +kernel)
+private theorem p1280 : Scope (checkTarget trays retrieve row5 common5) 1280 1536 := tested (n:=256) 1536 rfl (by decide +kernel)
+private theorem p1536 : Scope (checkTarget trays retrieve row5 common5) 1536 1792 := tested (n:=256) 1792 rfl (by decide +kernel)
+private theorem p1792 : Scope (checkTarget trays retrieve row5 common5) 1792 2048 := tested (n:=256) 2048 rfl (by decide +kernel)
+private theorem p2048 : Scope (checkTarget trays retrieve row5 common5) 2048 2304 := tested (n:=256) 2304 rfl (by decide +kernel)
+private theorem p2304 : Scope (checkTarget trays retrieve row5 common5) 2304 2560 := tested (n:=256) 2560 rfl (by decide +kernel)
+private theorem p2560 : Scope (checkTarget trays retrieve row5 common5) 2560 2816 := tested (n:=256) 2816 rfl (by decide +kernel)
+private theorem p2816 : Scope (checkTarget trays retrieve row5 common5) 2816 3072 := tested (n:=256) 3072 rfl (by decide +kernel)
+private theorem p3072 : Scope (checkTarget trays retrieve row5 common5) 3072 3328 := tested (n:=256) 3328 rfl (by decide +kernel)
+private theorem p3328 : Scope (checkTarget trays retrieve row5 common5) 3328 3584 := tested (n:=256) 3584 rfl (by decide +kernel)
+private theorem p3584 : Scope (checkTarget trays retrieve row5 common5) 3584 3840 := tested (n:=256) 3840 rfl (by decide +kernel)
+private theorem p3840 : Scope (checkTarget trays retrieve row5 common5) 3840 4096 := tested (n:=256) 4096 rfl (by decide +kernel)
+private theorem p4096 : Scope (checkTarget trays retrieve row5 common5) 4096 4352 := tested (n:=256) 4352 rfl (by decide +kernel)
+private theorem p4352 : Scope (checkTarget trays retrieve row5 common5) 4352 4608 := tested (n:=256) 4608 rfl (by decide +kernel)
+private theorem p4608 : Scope (checkTarget trays retrieve row5 common5) 4608 4864 := tested (n:=256) 4864 rfl (by decide +kernel)
+private theorem p4864 : Scope (checkTarget trays retrieve row5 common5) 4864 5120 := tested (n:=256) 5120 rfl (by decide +kernel)
+private theorem p5120 : Scope (checkTarget trays retrieve row5 common5) 5120 5376 := tested (n:=256) 5376 rfl (by decide +kernel)
+private theorem p5376 : Scope (checkTarget trays retrieve row5 common5) 5376 5632 := tested (n:=256) 5632 rfl (by decide +kernel)
+private theorem p5632 : Scope (checkTarget trays retrieve row5 common5) 5632 5888 := tested (n:=256) 5888 rfl (by decide +kernel)
+private theorem p5888 : Scope (checkTarget trays retrieve row5 common5) 5888 6144 := tested (n:=256) 6144 rfl (by decide +kernel)
+private theorem p6144 : Scope (checkTarget trays retrieve row5 common5) 6144 6400 := tested (n:=256) 6400 rfl (by decide +kernel)
+private theorem p6400 : Scope (checkTarget trays retrieve row5 common5) 6400 6656 := tested (n:=256) 6656 rfl (by decide +kernel)
+private theorem p6656 : Scope (checkTarget trays retrieve row5 common5) 6656 6912 := tested (n:=256) 6912 rfl (by decide +kernel)
+private theorem p6912 : Scope (checkTarget trays retrieve row5 common5) 6912 7168 := tested (n:=256) 7168 rfl (by decide +kernel)
+private theorem p7168 : Scope (checkTarget trays retrieve row5 common5) 7168 7424 := tested (n:=256) 7424 rfl (by decide +kernel)
+private theorem p7424 : Scope (checkTarget trays retrieve row5 common5) 7424 7680 := tested (n:=256) 7680 rfl (by decide +kernel)
+private theorem p7680 : Scope (checkTarget trays retrieve row5 common5) 7680 7936 := tested (n:=256) 7936 rfl (by decide +kernel)
+private theorem p7936 : Scope (checkTarget trays retrieve row5 common5) 7936 8192 := tested (n:=256) 8192 rfl (by decide +kernel)
+private theorem p8192 : Scope (checkTarget trays retrieve row5 common5) 8192 8448 := tested (n:=256) 8448 rfl (by decide +kernel)
+private theorem p8448 : Scope (checkTarget trays retrieve row5 common5) 8448 8704 := tested (n:=256) 8704 rfl (by decide +kernel)
+private theorem p8704 : Scope (checkTarget trays retrieve row5 common5) 8704 8960 := tested (n:=256) 8960 rfl (by decide +kernel)
+private theorem p8960 : Scope (checkTarget trays retrieve row5 common5) 8960 9216 := tested (n:=256) 9216 rfl (by decide +kernel)
+private theorem p9216 : Scope (checkTarget trays retrieve row5 common5) 9216 9472 := tested (n:=256) 9472 rfl (by decide +kernel)
+private theorem p9472 : Scope (checkTarget trays retrieve row5 common5) 9472 9728 := tested (n:=256) 9728 rfl (by decide +kernel)
+private theorem p9728 : Scope (checkTarget trays retrieve row5 common5) 9728 9984 := tested (n:=256) 9984 rfl (by decide +kernel)
+private theorem p9984 : Scope (checkTarget trays retrieve row5 common5) 9984 10240 := tested (n:=256) 10240 rfl (by decide +kernel)
+private theorem p10240 : Scope (checkTarget trays retrieve row5 common5) 10240 10496 := tested (n:=256) 10496 rfl (by decide +kernel)
+private theorem p10496 : Scope (checkTarget trays retrieve row5 common5) 10496 10752 := tested (n:=256) 10752 rfl (by decide +kernel)
+private theorem p10752 : Scope (checkTarget trays retrieve row5 common5) 10752 11008 := tested (n:=256) 11008 rfl (by decide +kernel)
+private theorem p11008 : Scope (checkTarget trays retrieve row5 common5) 11008 11264 := tested (n:=256) 11264 rfl (by decide +kernel)
+private theorem p11264 : Scope (checkTarget trays retrieve row5 common5) 11264 11520 := tested (n:=256) 11520 rfl (by decide +kernel)
+private theorem p11520 : Scope (checkTarget trays retrieve row5 common5) 11520 11776 := tested (n:=256) 11776 rfl (by decide +kernel)
+private theorem p11776 : Scope (checkTarget trays retrieve row5 common5) 11776 12032 := tested (n:=256) 12032 rfl (by decide +kernel)
+private theorem p12032 : Scope (checkTarget trays retrieve row5 common5) 12032 12288 := tested (n:=256) 12288 rfl (by decide +kernel)
+private theorem p12288 : Scope (checkTarget trays retrieve row5 common5) 12288 12544 := tested (n:=256) 12544 rfl (by decide +kernel)
+private theorem p12544 : Scope (checkTarget trays retrieve row5 common5) 12544 12800 := tested (n:=256) 12800 rfl (by decide +kernel)
+private theorem p12800 : Scope (checkTarget trays retrieve row5 common5) 12800 13056 := tested (n:=256) 13056 rfl (by decide +kernel)
+private theorem p13056 : Scope (checkTarget trays retrieve row5 common5) 13056 13312 := tested (n:=256) 13312 rfl (by decide +kernel)
+private theorem p13312 : Scope (checkTarget trays retrieve row5 common5) 13312 13498 := tested (n:=186) 13498 rfl (by decide +kernel)
+private theorem targets : Scope (checkTarget trays retrieve row5 common5) 0 13498 := (combine 6656 (combine 3328 (combine 1536 (combine 768 (combine 256 p0 (combine 512 p256 p512)) (combine 1024 p768 (combine 1280 p1024 p1280))) (combine 2304 (combine 1792 p1536 (combine 2048 p1792 p2048)) (combine 2816 (combine 2560 p2304 p2560) (combine 3072 p2816 p3072)))) (combine 4864 (combine 4096 (combine 3584 p3328 (combine 3840 p3584 p3840)) (combine 4352 p4096 (combine 4608 p4352 p4608))) (combine 5632 (combine 5120 p4864 (combine 5376 p5120 p5376)) (combine 6144 (combine 5888 p5632 p5888) (combine 6400 p6144 p6400))))) (combine 9984 (combine 8192 (combine 7424 (combine 6912 p6656 (combine 7168 p6912 p7168)) (combine 7680 p7424 (combine 7936 p7680 p7936))) (combine 8960 (combine 8448 p8192 (combine 8704 p8448 p8704)) (combine 9472 (combine 9216 p8960 p9216) (combine 9728 p9472 p9728)))) (combine 11776 (combine 10752 (combine 10240 p9984 (combine 10496 p10240 p10496)) (combine 11264 (combine 11008 p10752 p11008) (combine 11520 p11264 p11520))) (combine 12544 (combine 12032 p11776 (combine 12288 p12032 p12288)) (combine 13056 (combine 12800 p12544 p12800) (combine 13312 p13056 p13312))))))
+public theorem seekOK : Ask seek5 five trays.flat := asked targets seek5
+end ProofGrid5

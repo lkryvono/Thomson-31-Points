@@ -1,0 +1,25 @@
+{
+  "challenge_module": "Showcase",
+  "solution_module": "Showcase_WithProofs",
+  "theorem_names": [
+    "Thomson31Points.thomson_31_points"
+  ],
+  "definition_names": [
+    "Thomson31Points.Point",
+    "Thomson31Points.IsConfiguration",
+    "Thomson31Points.E",
+    "Thomson31Points.Congruent",
+    "Thomson31Points.IsUniqueMinimizer",
+    "Thomson31Points.direction",
+    "Thomson31Points.X",
+    "Thomson31Points.IsEquilibrium",
+    "Thomson31Points.p₀",
+    "Thomson31Points.IsReferencePoint"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

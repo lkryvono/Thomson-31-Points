@@ -1,0 +1,1399 @@
+\documentclass[reqno,a4paper,11pt]{amsart}
+
+\addtolength{\hoffset}{-0.6cm}
+\addtolength{\textwidth}{1.2cm}
+
+\numberwithin{equation}{section}
+
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath, amsthm, amssymb}
+\usepackage{mathtools}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\hypersetup{hidelinks,pdftitle={The Thomson problem for thirty-one points: the arguments of the proof}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\emergencystretch=3em
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Sph}{\mathbb{S}}
+% names of Lean, which may be broken after a dot
+\makeatletter
+\def\lean@parts#1.#2\@nil{#1\ifx\relax#2\relax\else.\allowbreak\lean@parts#2\@nil\fi}
+\newcommand{\lean}[1]{{\ttfamily\lean@parts#1.\@nil}}
+\makeatother
+\newcommand{\file}[1]{\begingroup\def\UrlBreaks{\do\/}\def\UrlBigBreaks{}\nolinkurl{#1}\endgroup}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\Xs}{X^*}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\e}{\varepsilon}
+
+% captions of long tables in the style of the other captions
+\makeatletter
+\def\LT@makecaption#1#2#3{\LT@mcol\LT@cols c{\hbox to\z@{\hss\parbox[t]\LTcapwidth{\centering\small#1{{\scshape #2.}} #3\endgraf\vskip2pt}\hss}}}
+\makeatother
+\begin{document}
+
+\title[The Thomson problem for thirty-one points]{The Thomson problem for thirty-one points:\\ the arguments of the proof}
+\date{December 2026}
+
+\begin{abstract}
+The minimizer of the Coulomb energy of thirty-one points on the sphere is unique up to orthogonal maps and relabelling. It consists of one point on an axis of threefold symmetry, of six triples of points in planes of symmetry through this axis, and of two sets of six points. We give the arguments of the proof that Lean verifies. They consist of a comparison with this configuration in explicit neighbourhoods, which uses the equations of equilibrium, of inequalities between Legendre polynomials that bound the distances of a minimizer, of a lower bound for the energy in terms of the triangulation of the sphere by the convex hull, of a search through such triangulations, and of a division of the remaining cases into boxes. We state what the certificates check and give the names of the corresponding theorems of Lean.
+\end{abstract}
+
+\maketitle
+
+\section{The theorem}\label{sec:theorem}
+
+Let $Y=(y_0,\dots,y_{30})$ be a configuration of thirty-one distinct points on the unit sphere $\Sph^2$ in $\R^3$. The Thomson problem asks which $Y$ minimize the energy
+\[
+ E(Y)=\sum_{i<j}\frac{1}{|y_i-y_j|}.
+\]
+We number the points from $0$ to $30$, as in the Lean files. Two configurations $Y$ and $Z$ are \emph{congruent} if there are an orthogonal map $Q$ of $\R^3$ and a permutation $\pi$ of the labels with $y_i=Qz_{\pi(i)}$ for all $i$. A configuration is \emph{in equilibrium}, or \emph{stationary}, if
+\begin{equation}\label{eq:stationary}
+ \sum_{j\neq i}\frac{y_j-\ip{y_i}{y_j}y_i}{|y_i-y_j|^3}=0\qquad\text{for every }i .
+\end{equation}
+Up to the sign, the left side is the component tangential to the sphere of the force on $y_i$. So the stationary configurations are the critical points of the energy on the product of thirty-one spheres.
+
+\emph{The family.} For ten real numbers $p=(p_0,\dots,p_9)$ let $X(p)=(x_0,\dots,x_{30})$ consist of the points of $\Sph^2$ in the directions of Table~\ref{tab:points}. The table contains nine vectors and all vectors that arise from them by permutations of the coordinates. So every permutation of the coordinates maps the set of these points onto itself. The cyclic permutations are the rotations by $\pm2\pi/3$ about the axis through $(1,1,1)$, and the exchange of two coordinates is a reflection in a plane through this axis. The point $x_0$ lies on the axis. A vector with two equal coordinates lies in one of the three planes of reflection and gives three points, and the two vectors with the parameters $p_2,p_3$ and $p_6,p_7$ give six points each. Counted with their labels these are $1+6\cdot3+2\cdot6=31$ points. For special values of $p$ some of them coincide; for the values that we need they are distinct.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+points&\multicolumn{3}{c}{directions}\\
+\midrule
+$x_0$&$(1,1,1)$\\
+$x_1,x_2,x_3$&$(1,p_0,1)$&$(p_0,1,1)$&$(1,1,p_0)$\\
+$x_4,x_5,x_6$&$(1,p_1,1)$&$(p_1,1,1)$&$(1,1,p_1)$\\
+$x_7,x_8,x_9$&$(p_2,p_3,1)$&$(p_3,p_2,1)$&$(1,p_2,p_3)$\\
+$x_{10},x_{11},x_{12}$&$(1,p_3,p_2)$&$(p_3,1,p_2)$&$(p_2,1,p_3)$\\
+$x_{13},x_{14},x_{15}$&$(p_4,1,1)$&$(1,p_4,1)$&$(1,1,p_4)$\\
+$x_{16},x_{17},x_{18}$&$(-1,-1,p_5)$&$(p_5,-1,-1)$&$(-1,p_5,-1)$\\
+$x_{19},x_{20},x_{21}$&$(-1,p_7,p_6)$&$(p_7,-1,p_6)$&$(p_6,-1,p_7)$\\
+$x_{22},x_{23},x_{24}$&$(p_6,p_7,-1)$&$(p_7,p_6,-1)$&$(-1,p_6,p_7)$\\
+$x_{25},x_{26},x_{27}$&$(p_8,-1,-1)$&$(-1,p_8,-1)$&$(-1,-1,p_8)$\\
+$x_{28},x_{29},x_{30}$&$(-1,-1,p_9)$&$(p_9,-1,-1)$&$(-1,p_9,-1)$\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The configuration $X(p)$. Each point is the vector of the table divided by its length.}\label{tab:points}
+\end{table}
+
+\emph{The ten numbers.} They are determined by the equations of equilibrium. Let $\mathcal B$ be the box of all $p$ with $p^0_k\leq p_k\leq p^0_k+10^{-5}$ for $k=0,\dots,9$, where
+\begin{equation}\label{eq:box}
+\begin{aligned}
+ p^0=(&4.72853,\ -0.18423,\ -0.49063,\ 0.10675,\ -1.50616,\\
+ &1.41795,\ -0.13006,\ 0.36530,\ 0.19753,\ -2.44826).
+\end{aligned}
+\end{equation}
+A \emph{reference point} is a point $p\in\mathcal B$ for which $X(p)$ is in equilibrium.
+
+\begin{theorem}[The Thomson problem for $31$ points]\label{thm:main}
+There is exactly one reference point $p$. For this $p$ the configuration $\Xs=X(p)$ consists of thirty-one distinct points of $\Sph^2$, and for every configuration $Y$ of thirty-one distinct points of $\Sph^2$ we have $E(Y)\geq E(\Xs)$. Equality holds if and only if $Y$ is congruent to $\Xs$.
+\end{theorem}
+
+The box $\mathcal B$ contains no further information about the minimizer: it only serves to name one solution of the ten equations. The proof gives the numbers $p_k$ with an error of at most $10^{-29}$. Their first decimals are
+\begin{equation}\label{eq:digits}
+\begin{aligned}
+ p_0&=4.7285305887\ldots,&p_1&=-0.1842245894\ldots,&p_2&=-0.4906224981\ldots,\\
+ p_3&=0.1067551921\ldots,&p_4&=-1.5061549419\ldots,&p_5&=1.4179577991\ldots,\\
+ p_6&=-0.1300555899\ldots,&p_7&=0.3653016110\ldots,&p_8&=0.1975309710\ldots,\\
+ p_9&=-2.4482571474\ldots,&&&&
+\end{aligned}
+\end{equation}
+and the least energy is
+\begin{equation}\label{eq:energy}
+ E(\Xs)=385.530838063299425204924\ldots .
+\end{equation}
+
+The orthogonal maps in the theorem include the reflections. Since $\Xs$ is mapped onto itself by a reflection, two congruent copies of $\Xs$ can always be carried into each other by a rotation. The theorem does not say that the six permutations of the coordinates are all symmetries of $\Xs$.
+
+{\sloppy In Lean the theorem is \lean{Thomson31Points.thomson\_31\_points}. The file \file{Showcase.lean} states it with Mathlib alone: the Euclidean space $\R^3$ with its norm and inner product, finite sums, linear isometries and permutations. The file \file{Showcase_WithProofs.lean} contains the same statement with its proof. In the library the theorem is \lean{T31.Solve.final31} in the file \file{Final31.lean}. The family $X(p)$ is called \lean{Thomson31.X} there, and a reference point \lean{Thomson31.IsReference}. The bounds for the energy are \lean{T31.Orbit.energy\_bounds}.\par}
+
+\emph{The two parts of the proof.}
+One part of the proof is a comparison near $\Xs$. Suppose that a configuration $Y$ is in equilibrium, that its distances lie in certain intervals around those of $\Xs$, and that its inner products differ from those of $\Xs$ by a total square of at most a number $T$ between $1.9$ and $3$. Then $Y$ has larger energy than $\Xs$, unless it is congruent to $\Xs$. This neighbourhood is not small, and the proof uses the equations of equilibrium of both configurations.
+
+For the other part we have to find every minimizer in this neighbourhood after relabelling. We use only two properties of a minimizer $Y$: it is in equilibrium, and its energy is less than a number slightly above $E(\Xs)$. Energy bounds with marked points give geometric facts, for example that no two points are too close and that there is no large empty cap. They show that the boundary of the convex hull of $Y$, if faces with more than three vertices are divided into triangles, gives a triangulation of the sphere whose vertices have degree at least $4$. There is a lower bound for the energy in terms of this triangulation. A search through the triangulations, which uses this bound in order to stop early, leaves $49\,153$ of them. The bound for single triangulations excludes all but $835$ of these. For the last ones the ranges of the distances are divided into $2903$ boxes, and in every box the energy is too large or $Y$ lies in the neighbourhood of $\Xs$.
+
+The numbers of classes, steps, triangulations and boxes in this text were taken from the record of the build that Lean accepted. They describe the size of the computation. The theorem does not depend on them.
+
+\section{The plan of the proof}\label{sec:plan}
+
+\subsection{Notation}\label{sub:notation}
+Throughout, $\Xs=X(p)$ is the configuration of Theorem~\ref{thm:main}. For a configuration $Y$ of distinct points of $\Sph^2$ we write
+\[
+ r_{ij}=|y_i-y_j|,\qquad t_{ij}=\ip{y_i}{y_j}.
+\]
+Then $r_{ij}^2=2-2t_{ij}$. The number $r_{ij}$ is the \emph{chord} and $t_{ij}$ is the \emph{product} of the pair $i,j$; a large product means a short chord. Decimal numbers in this text are exact rational numbers, unless we call them rounded or write dots after them. We use two thresholds for the energy,
+\begin{equation}\label{eq:UV}
+ V=385.530838064,\qquad U=385.530839 ,
+\end{equation}
+and $E(\Xs)<V<U$. A \emph{minimizer} is a configuration of thirty-one distinct points with the least energy. To exclude a set of configurations we prove that they are not minimizers, usually by showing that their energies are at least $U$ or at least $V$.
+
+\emph{The triangulation of the hull.} We shall see that for every unit vector $n$ some point of a minimizer $Y$ satisfies $\ip n{y_i}>0.845$ (Proposition~\ref{prop:support}). So the convex hull of $Y$ contains the origin in its interior. If a face of the hull has more than three vertices, we choose one of its vertices and divide the face into triangles by the diagonals from this vertex. Central projection then gives a triangulation $T$ of the sphere with the $31$ vertices $y_i$, with $87$ edges and $58$ triangles, a \emph{hull triangulation} of $Y$. If the hull has a face with more than three vertices, then $T$ depends on the choice of these vertices, and the statements below hold for each choice. The triangles of $T$ are also called its \emph{faces}. The number of edges of $T$ at $y_i$ is the \emph{degree} $d_i$, and $n_k$ is the number of vertices of degree $k$. If $\{i,j,k\}$ and $\{i,j,l\}$ are the two faces at the edge $\{i,j\}$, then $\{k,l\}$ is the pair \emph{opposite} to this edge. We write $T^*$ for the hull triangulation of $\Xs$. It has twelve vertices of degree $5$ and nineteen of degree $6$, and its edges are the $87$ shortest pairs of $\Xs$.
+
+\subsection{The course of the argument}\label{sub:course}
+From now on we give the names of theorems of Lean without the prefix \lean{T31}, and names of files without a folder belong to the folder \file{LeanCode/T31}. Only the names that begin with \lean{G16}, \lean{Cert} or \lean{Thomson31} have no such prefix. Table~\ref{tab:statements} at the end of this subsection gives an overview of the statements that connect the parts of the proof.
+
+\emph{The configuration} (Sections~\ref{sec:config} and~\ref{sec:local}). Proposition~\ref{prop:ref} concerns the ten equations, the digits and the inequality $E(\Xs)<V$. The comparison near $\Xs$ is Proposition~\ref{prop:compare}. It has three versions, with different intervals for the distances and different numbers $T$.
+
+\emph{Distances in a minimizer} (Section~\ref{sec:distances}). For every Legendre polynomial $P_\ell$ the sum of the numbers $P_\ell(t_{ij})$ over all $i$ and $j$ is nonnegative, and this gives lower bounds for the energy. We mark one or several points and add a multiple of the equations \eqref{eq:stationary}. In this way we find that all chords of a minimizer are greater than $0.519$, that every closed half-space whose distance from the origin is $0.845$ contains a point, that every pair with a chord of at most $0.853$ is an edge of the convex hull, that two points in a supporting plane of the hull have a chord less than $1.0623$, and that among three points in a supporting plane there are two with a chord less than $0.850$.
+
+\emph{The convex hull} (Section~\ref{sec:hull}). We show that all degrees of $T$ are at least $4$ and that every cycle of three edges bounds a face. The convexity of the hull at an edge gives two inequalities between the sides of the two adjacent faces and the opposite pair. A pair is opposite to at most one edge of a certain kind, and a pair with a chord of at most $1.049$ has a common neighbour.
+
+\emph{An energy bound for a fixed triangulation} (Section~\ref{sec:face}). For every triangulation $T$ there is a lower bound for the energy of the minimizers with the hull triangulation $T$ (Proposition~\ref{prop:onehull}). We subtract the same combination of Legendre polynomials from the energy of every pair. The sum of these polynomials over all pairs is bounded as before. What remains of the energy of an edge can have either sign, and it is divided between the two adjacent faces. What remains at a pair that is not an edge is nonnegative, and if the pair is opposite to an edge, it is bounded from below in terms of the sides of the two faces. The result is a sum of functions of single faces, which depends on many numbers that can be chosen freely. The angles at a vertex add up to $2\pi$, and this equation is added with a weight. The first application shows that two vertices of degree $4$ are never adjacent.
+
+\emph{Degrees and classes} (Section~\ref{sec:classes}). If the free numbers depend only on the degrees of the vertices near a face, then finitely many inequalities bound the energy for many triangulations at once. In this way we find that all degrees are at most $8$ and that there is at most one vertex of degree $8$. By Euler's formula
+\begin{equation}\label{eq:euler}
+ n_5=12+n_7+2n_8-2n_4,\qquad n_6=19+n_4-2n_7-3n_8 ,
+\end{equation}
+so that the triple $(n_4,n_7,n_8)$ determines how many vertices of each degree there are. We call the set of the triangulations with a given triple a \emph{class}. There are $262$ possible classes, and the inequalities exclude $191$ of them. In $67$ of the $71$ remaining classes they also give \emph{prices} for the vertices. The price of a vertex depends only on the degrees of this vertex and of its neighbours, and the sum of the prices of a hull triangulation is at most a fixed number, the \emph{budget}.
+
+\emph{The search} (Section~\ref{sec:search}). A search builds up the triangulations of the $71$ classes face by face. A partial triangulation is given up as soon as the sum of its prices, or the sum of lower bounds for its faces, is too large. The search leaves $49\,153$ triangulations up to reflection.
+
+\emph{Single triangulations and boxes} (Sections~\ref{sec:labels} and~\ref{sec:boxes}). For each of these triangulations the energy bound is used with numbers that suit it. This excludes all but $835$. For the last ones the ranges of the chords are divided into boxes, and different polynomials are used for different pairs. For all triangulations except $T^*$ the energy bound alone gives a contradiction in every box. For $T^*$ this cannot be so, since $\Xs$ itself has the triangulation $T^*$ and an energy below $V$. In $80$ boxes of $T^*$ the bound shows instead that $Y$ is close to $\Xs$, in the sense of the comparison.
+
+\begingroup\footnotesize
+\begin{longtable}{@{}l@{\ \ }>{\raggedright\arraybackslash}p{47mm}@{\ \ }l@{\ \ }>{\raggedright\arraybackslash}p{33mm}@{\ \ }>{\raggedright\arraybackslash}p{29mm}@{}}
+\toprule
+&content&section&theorem in Lean&certificates\\
+\midrule
+\endfirsthead
+\toprule
+&content&section&theorem in Lean&certificates\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\noalign{\medskip}
+\caption{The statements of the proof. An empty last column means that no stored data are used.}\label{tab:statements}
+\endlastfoot
+\hyperref[lem:exist]{\ref*{lem:exist}}, \hyperref[lem:stationary]{\ref*{lem:stationary}}&a minimizer exists, and it is stationary&\ref{sec:minimizer}&\lean{exists\_minimizer}, \lean{stationary\_\allowbreak of\_minimizes}&\\
+\hyperref[prop:ref]{\ref*{prop:ref}}&there is one reference point, and $E(\Xs)<V$&\ref{sec:config}&\lean{Orbit.exists\_\allowbreak unique\_\allowbreak reference}, \lean{Orbit.minimum\_\allowbreak ceiling}&a point and a matrix of order $10$\\
+\hyperref[prop:compare]{\ref*{prop:compare}}&a stationary configuration near $\Xs$ is congruent to $\Xs$ or has larger energy&\ref{sec:local}&\lean{Ball.Cert.ball\_sound}, \lean{Ball.Cert.families}&three families, each with boxes for $94$ classes of pairs and a matrix of order $279$\\
+\hyperref[prop:sep]{\ref*{prop:sep}}&all chords are greater than $0.519$&\ref{sec:distances}&\lean{Two.separation31}&polynomial inequalities\\
+\hyperref[prop:support]{\ref*{prop:support}}&the hull contains a ball of radius $0.845$&\ref{sec:distances}&\lean{Two.support31}&polynomial inequalities\\
+\hyperref[prop:longest]{\ref*{prop:longest}}&edges have chords less than $1.0623$&\ref{sec:distances}&\lean{Two.longest31}&polynomial inequalities\\
+\hyperref[prop:side]{\ref*{prop:side}}&every face has a side less than $0.850$&\ref{sec:distances}&\lean{Two.side16\_31}&polynomial inequalities\\
+\hyperref[prop:exposed]{\ref*{prop:exposed}}&pairs with chord at most $0.853$ are edges&\ref{sec:distances}&\lean{Two.exposure31}&polynomial inequalities\\
+\hyperref[prop:three]{\ref*{prop:three}}&degrees are at least $4$&\ref{sec:hull}&\lean{noThree31}&polynomial inequalities\\
+\hyperref[prop:cycle]{\ref*{prop:cycle}}&cycles of three edges are faces&\ref{sec:hull}&\lean{CaseGeometry.\allowbreak Faceted.facial}&\\
+\hyperref[prop:hinge]{\ref*{prop:hinge}}&inequalities for two adjacent faces&\ref{sec:hull}&\lean{turn\_sign}, \lean{quadrilateral}&\\
+\hyperref[prop:unique]{\ref*{prop:unique}}&a pair is opposite to at most one eligible edge&\ref{sec:hull}&\lean{eligible\_unique}&\\
+\hyperref[prop:common]{\ref*{prop:common}}&pairs with chord at most $1.049$ have a common neighbour&\ref{sec:hull}&\lean{common\_of\_min}&polynomial inequalities\\
+\hyperref[prop:onehull]{\ref*{prop:onehull}}&the energy bound for a triangulation&\ref{sec:face}&\lean{Face.Price.\allowbreak hull\_bound}&\\
+\hyperref[prop:fours]{\ref*{prop:fours}}&vertices of degree $4$ are not adjacent&\ref{sec:face}&\lean{CaseGeometry.\allowbreak Faceted.\allowbreak independent\_four}&one energy bound\\
+\hyperref[prop:deg]{\ref*{prop:deg}}&degrees are at most $8$, and $n_8\leq1$&\ref{sec:classes}&\lean{degree31}, \lean{eights31}&three certificates\\
+\hyperref[prop:classes]{\ref*{prop:classes}}&$71$ of $262$ classes remain, $67$ of them with prices&\ref{sec:classes}&\lean{Census.classify}&$388$ certificates and one table\\
+\hyperref[prop:search]{\ref*{prop:search}}&the triangulation is one of $49\,153$ or a mirror image&\ref{sec:search}&\lean{Solve.classify}, \lean{Solve.Prepaid.\allowbreak released}&$890$ million steps\\
+\hyperref[prop:labels]{\ref*{prop:labels}}&all but $835$ of them are impossible&\ref{sec:labels}&\lean{Labels.Shelf.routed}, \lean{Labels.Shelf.charges}, \lean{Exit6.end\_order}&one bound for each\\
+\hyperref[prop:boxes]{\ref*{prop:boxes}}&a minimizer with one of these $835$ triangulations is congruent to $\Xs$&\ref{sec:boxes}&\lean{Settlement8.paid}, \lean{Assembly.\allowbreak Production.\allowbreak settled8}&$2903$ boxes\\
+\end{longtable}
+\endgroup
+
+\subsection{The theorem from the statements}\label{sub:reduction}
+Let $Y$ be a minimizer. It exists and is stationary by Section~\ref{sec:minimizer}, and $E(Y)\leq E(\Xs)<V$. By the statements on the hull, on the degrees and on the classes and by the search, a hull triangulation of $Y$ is, after a relabelling, one of the $49\,153$ triangulations or a mirror image of one of them. By Proposition~\ref{prop:labels} it is one of the last $835$, and by Proposition~\ref{prop:boxes} $Y$ is congruent to $\Xs$. So $E(\Xs)$ is the least energy, and it is attained exactly by the configurations that are congruent to $\Xs$. Section~\ref{sec:final} contains this conclusion in detail.
+
+\subsection{Certificates}\label{sub:certs}
+Many steps of the proof are finite computations with stored numbers, which we call \emph{certificates}. A certificate asserts that a program returns ``true'' for the stored data. The program is a function on natural numbers and lists that is defined in Lean, and the kernel of Lean evaluates it. For each program there is a theorem that says what the result means for real numbers, and this theorem is proved in the usual way. So the programs that found the data play no part in the proof. The numbers in a certificate come from linear or semidefinite programming in floating point arithmetic and were rounded. The inequalities have some room, which pays for the errors of rounding. An equation that the proof uses exactly, for example that the weights at every face have the same sum, is tested for the stored numbers themselves.
+
+Three devices occur again and again.
+
+\emph{Packed numbers.} The kernel needs some microseconds for one operation, almost independently of the size of the numbers. So many small numbers are packed into a large one: a vector $(c_0,\dots,c_{n-1})$ of natural numbers less than $2^k$ is stored as $\sum_jc_j2^{kj}$. The sum of two vectors is one addition, and the inequalities between the entries of two vectors are tested at once by the leading bits of the $n$ parts. The product of two packed vectors contains the convolution of the vectors. So a polynomial can be evaluated or multiplied with a few operations, and an identity between polynomials with integer coefficients is tested by one evaluation at a large power of $2$. This is correct only if the results do not overlap: every part of the result, for example every coefficient of a convolution, has to be less than $2^k$, one bit has to be free for the comparisons, and the absolute values of signed coefficients have to be bounded. These bounds are proved together with the theorems on the programs.
+
+\emph{Polynomial inequalities.} A polynomial of degree at most $n$ on an interval is a combination of Bernstein polynomials, which for the interval $[0,1]$ are $\binom njs^j(1-s)^{n-j}\geq0$. It is not negative if none of the coefficients is negative. If a coefficient is negative, then the interval is divided, and the certificate contains the points of division. The same is done in several variables with boxes. Square roots, reciprocals and angles are replaced by polynomials or tables which bound them on one side.
+
+\emph{Positive matrices.} To show that a symmetric integer matrix $M$ of order $n$ is positive definite, the certificate contains a triangular integer matrix $L$ and integers $p,e$ such that $D=2^pM-LL^{\mathsf T}$ satisfies $|D_{ij}|\leq2^e$ for $i\neq j$ and $D_{ii}>(n-1)2^e$. Then $D$ is positive definite by $2|v_iv_j|\leq v_i^2+v_j^2$, and so is $M$.
+
+\section{Minimizers and the equations of equilibrium}\label{sec:minimizer}
+
+\begin{lemma}[Existence of a minimizer]\label{lem:exist}
+A minimizer exists. Congruent configurations have the same energy.
+\end{lemma}
+\begin{proof}
+Let $Z$ be any configuration of distinct points and $e=E(Z)$. If $E(Y)\leq e$, then every chord of $Y$ is at least $1/e$, since its reciprocal is one of the positive terms of the energy. The families of $31$ unit vectors with distances at least $1/e$ form a compact set. It contains $Z$, all its elements are configurations of distinct points, and $E$ is continuous on it. So $E$ attains a minimum there, and this is a minimum over all configurations, since the energy of a configuration outside the set is greater than $e$. The second statement holds because an orthogonal map preserves distances and a permutation of the labels only changes the order of the terms.
+\end{proof}
+
+\begin{lemma}[Minimizers are stationary]\label{lem:stationary}
+Every minimizer satisfies the equations \eqref{eq:stationary}.
+\end{lemma}
+\begin{proof}
+Let $g_i$ be the left side of \eqref{eq:stationary}. It is orthogonal to $y_i$. Move all points at once by $y_i(s)=(y_i+sg_i)/|y_i+sg_i|$. For small $s$ the points $y_i(s)$ are distinct, and the velocity of the point $i$ at $s=0$ is $g_i$. Since $|y_i-y_j|^{-1}$ has the derivative $-r_{ij}^{-3}\ip{y_i-y_j}{g_i-g_j}$, and since $\ip{y_i}{g_i}=\ip{y_j}{g_j}=0$, the derivative of the energy at $s=0$ is
+\[
+ \sum_{i<j}r_{ij}^{-3}\bigl(\ip{y_j}{g_i}+\ip{y_i}{g_j}\bigr)=\sum_i|g_i|^2 .
+\]
+It vanishes at a minimum, so all $g_i$ vanish.
+\end{proof}
+
+These lemmas are \lean{exists\_minimizer} and \lean{energy\_congruent} in the file \file{Minimizer.lean} and \lean{stationary\_of\_minimizes} in the file \file{Stationary.lean}. The equations \eqref{eq:stationary} enter the energy bounds in the following way. We fix a few marked points, multiply their equations by suitable vectors and add the result to the sum of the pair terms. This does not change the value for a minimizer, but it changes the terms that belong to the pairs of points with a marked point. In the comparison near $\Xs$ the equations are used at all points.
+
+\section{The configuration}\label{sec:config}
+
+\begin{proposition}[The reference point]\label{prop:ref}
+There is exactly one reference point $p$, and $\Xs=X(p)$ has the following properties.
+\begin{enumerate}
+\item[(i)] The numbers $p_k$ differ from the coordinates of a stored rational point $c$ by at most $10^{-29}$. This gives the decimals in \eqref{eq:digits}.
+\item[(ii)] $\Xs$ consists of thirty-one distinct points of $\Sph^2$, and
+\[
+ 385.5308380632994252049248\leq E(\Xs)\leq385.5308380632994252049249 .
+\]
+In particular $E(Y)\leq E(\Xs)<V$ for every minimizer $Y$.
+\item[(iii)] There are stored integers $C_{ij}$ with $|\ip{x_i}{x_j}-10^{-11}C_{ij}|<10^{-11}$ for all $i\neq j$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+\emph{Ten equations.} In this proof $p$ lies in the ball of radius $10^{-5}$ about $c$ in the maximum norm, where the distances between the points of $X(p)$ are positive, as we shall see. Let $g_i$ be the left side of \eqref{eq:stationary} for $X(p)$. A permutation of the coordinates permutes the points of $X(p)$, and it carries the vector $g_i$ to the vector $g_j$ of the image point. The vector $g_0$ is fixed by the rotations about the axis of $x_0$ and orthogonal to $x_0$, so $g_0=0$ for each of these $p$. A point of a triple is fixed by the exchange of two coordinates, so the corresponding two components of its $g_i$ are equal. Since $g_i$ is orthogonal to $x_i$ and the equal coordinates of $x_i$ are not zero, $g_i$ vanishes if one suitable component vanishes. For a point of the two sets of six points $g_i$ vanishes if two components vanish, because the third coordinate of $x_i$ is not zero. So $X(p)$ is stationary if and only if $F(p)=0$ for a map $F$ with $6\cdot1+2\cdot2=10$ components.
+
+\emph{The certificate.} It consists of the rational point $c$ and of a rational matrix $B$ of order $10$, an approximate inverse of the derivative of $F$ at $c$. The kernel evaluates $F$ and its derivative with integers, where every number is replaced by an interval that contains it. In the maximum norm the result is
+\begin{equation}\label{eq:newton}
+\begin{aligned}
+ \|I-B\,DF(p)\|&\leq\tfrac12&&\text{for }|p-c|\leq10^{-5},\\
+ |B\,F(c)|&\leq10^{-40}.
+\end{aligned}
+\end{equation}
+
+\emph{Existence and uniqueness.} By the first inequality $B$ is invertible, so the zeros of $F$ are the fixed points of the map $N(p)=p-BF(p)$. On the ball of radius $10^{-5}$ about $c$ in the maximum norm $N$ is a contraction with the constant $\frac12$. By the second inequality it maps the ball of radius $10^{-29}$ about $c$ into itself. So $F$ has a zero in the small ball and no other zero in the large ball. The small ball is contained in the box $\mathcal B$ of \eqref{eq:box}, and $\mathcal B$ is contained in the large ball. This proves the first statement and (i).
+
+\emph{The other statements.} The distances of the points of $X(p)$ are evaluated on the large ball and are positive there. So the points are distinct for all $p\in\mathcal B$. The energy and the products are evaluated on the small ball. This gives (ii) and (iii). A minimizer $Y$ satisfies $E(Y)\leq E(\Xs)$ by definition.
+\end{proof}
+
+{\sloppy In Lean the existence and the uniqueness are \lean{Orbit.exists\_unique\_reference} and the distance from the centre is \lean{Orbit.reference\_near}, both in \file{OrbitRoot.lean}. The reduction to ten equations is in \file{OrbitSymmetry.lean}. The bounds of (ii) and (iii) are \lean{Orbit.energy\_bounds}, \lean{Orbit.minimum\_ceiling} and \lean{Orbit.gram\_close} in \file{OrbitValues.lean}. The evaluation is defined in \file{OrbitKernel.lean}. The two inequalities \eqref{eq:newton} are the tests \lean{Orbit.slopeTest} and \lean{Orbit.stepTest}, and the point and the matrix are in \file{OrbitData.lean}.\par}
+
+Table~\ref{tab:lengths} contains the lengths of the $87$ shortest pairs of $\Xs$. The next longer pair has a chord of about $1.0237$. So there is a large gap between these pairs and all others. By Theorem~\ref{thm:main} and Proposition~\ref{prop:exposed} below they are the edges of $T^*$.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}cc@{\qquad}cc@{\qquad}cc@{\qquad}cc@{}}
+\toprule
+chord&number&chord&number&chord&number&chord&number\\
+\midrule
+$0.62422$&$6$&$0.65165$&$6$&$0.65579$&$6$&$0.72440$&$3$\\
+$0.62601$&$6$&$0.65253$&$3$&$0.67388$&$3$&$0.72791$&$3$\\
+$0.63503$&$6$&$0.65316$&$9$&$0.68225$&$6$&$0.73516$&$6$\\
+$0.63667$&$3$&$0.65443$&$6$&$0.70688$&$6$&$0.75499$&$3$\\
+&&&&&&$0.77252$&$6$\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The edges of $\Xs$, with rounded lengths. The six longest ones form the orbit of $\{7,24\}$ under the permutations of the coordinates. The nine edges of length $0.65316$ consist of one orbit with three and one with six edges.}\label{tab:lengths}
+\end{table}
+
+\section{The comparison near the configuration}\label{sec:local}
+
+Here the points of a configuration $Y$ are compared with the points of $\Xs$ with the same labels. By an \emph{edge of} $\Xs$ we mean one of the $87$ pairs of Table~\ref{tab:lengths}. The distance of two configurations with fixed labels is measured by
+\begin{equation}\label{eq:gram}
+ \mathcal G(\Xs,Y)=\sum_{i<j}\bigl(\ip{y_i}{y_j}-\ip{x_i}{x_j}\bigr)^2 .
+\end{equation}
+
+A \emph{comparison family} consists of a number $T$ and of an interval $[l_{ij},h_{ij}]$ for every pair $i<j$, the \emph{window} of the pair. The proof uses three families. In all of them the window of a pair that is not an edge of $\Xs$ is $[0.852,2]$, and the window of an edge of $\Xs$ begins at $0.519$. Table~\ref{tab:families} contains the numbers $T$, the upper ends of the windows of the edges, and two numbers $R^2$ and $\gamma$ that are used in the proof. The numbers $T$ are exact. The numbers $R^2$ and $\gamma$ are fractions with the denominators $2^{85}$ and $2^{30}$, and the table shows them rounded; the second and the third $R^2$ are slightly less than the printed decimals.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}cllll@{}}
+\toprule
+family&$T$&$R^2$&$\gamma$&upper ends of the windows of the edges\\
+\midrule
+$1$&$2.75409$&$0.27$&$0.45000$&$0.852$ for all $87$ edges\\
+$2$&$2.99596$&$0.294$&$0.44830$&$0.852$ for $78$ edges and $0.800$ for nine\\
+$3$&$1.94439$&$0.19$&$0.45038$&$0.852$ for $75$ edges, $0.92$ for six and $1.063$ for six\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The three comparison families. The nine edges of the second family are those of the lengths $0.75499$ and $0.73516$ in Table~\ref{tab:lengths}. In the third family the six longest edges have windows up to $1.063$, and the edges of length $0.67388$ and the edges $\{19,24\}$, $\{20,21\}$ and $\{22,23\}$ of length $0.65316$ have windows up to $0.92$. The numbers $R^2$ and $\gamma$ are rounded.}\label{tab:families}
+\end{table}
+
+\begin{proposition}[Comparison near $\Xs$]\label{prop:compare}
+Let $Y$ be a stationary configuration with $E(Y)\leq E(\Xs)$. If, for one of the three families, all chords of $Y$ lie in the windows of the family and $\mathcal G(\Xs,Y)\leq T$, then $Y$ is the image of $\Xs$ under an orthogonal map.
+\end{proposition}
+
+For the proof we bring $Y$ into the best position relative to $\Xs$ by an orthogonal map and write $y_i=x_i+d_i$. The equations of equilibrium for $\Xs$ and for $Y$ remove the terms of first order from the difference of the energies. What remains is a sum over the pairs. We bound each term from below by a polynomial and show that the sum of the polynomials is positive if $Y\neq\Xs$.
+
+\subsection{The alignment}
+\begin{lemma}[Alignment]\label{lem:align}
+Let $\alpha=10.3129$. For every configuration $Y$ there is an orthogonal map $Q$ such that $d_i=Qy_i-x_i$ satisfies $\sum_ix_i\times d_i=0$ and, with $w=\sum_i|d_i|^2$,
+\[
+ \mathcal G(\Xs,Y)\geq\frac{w^2}{12},\qquad\mathcal G(\Xs,Y)\geq\alpha w-\frac5{12}w^2 .
+\]
+\end{lemma}
+\begin{proof}
+Regard $\Xs$ and $Y$ as matrices with $31$ rows, and let $A=\sum_ix_ix_i^{\mathsf T}$. Its trace is $31$, and an evaluation at the rounded coordinates of $\Xs$ shows that $\ip v{Av}=\sum_i\ip{x_i}v^2\geq\alpha|v|^2$ for all $v$. So the three eigenvalues of $A$ are close to $31/3$. Let $Q$ be an orthogonal map for which $\sum_i\ip{x_i}{Qy_i}$ is maximal, and let $C=\sum_ix_i(Qy_i)^{\mathsf T}$. Comparison of $Q$ with small rotations of $Q$ shows that $C$ is symmetric, and comparison with $(I-2uu^{\mathsf T})Q$ for unit vectors $u$ shows that $C$ is positive semidefinite. The symmetry of $C$ means that $\sum_ix_i\times d_i=0$. Put
+\[
+ S=C-A=\sum_ix_id_i^{\mathsf T},\qquad D=\sum_id_id_i^{\mathsf T}.
+\]
+The diagonal entries $|y_i|^2=|x_i|^2=1$ of the two matrices of products agree, so that $2\mathcal G(\Xs,Y)$ is the squared norm of their difference. Expansion gives
+\[
+\begin{aligned}
+ \mathcal G(\Xs,Y)&=\tr(AD)+|S+D|^2-\tfrac12|D|^2\\
+ &=\tr(CD)+|S+\tfrac12D|^2+\tfrac14|D|^2 ,
+\end{aligned}
+\]
+where $|\cdot|$ is the Euclidean norm of matrices. In the second line the first two terms are not negative, and $|D|^2\geq\frac13(\tr D)^2=\frac13w^2$, since $D$ has order three. This is the first bound. The equations $|x_i|=|x_i+d_i|=1$ give $\ip{x_i}{d_i}=-\frac12|d_i|^2$, so $\tr S=-\frac12w$ and $\tr(S+D)=\frac12w$. Hence $|S+D|^2\geq\frac1{12}w^2$. In the first line we also have $\tr(AD)\geq\alpha w$ and $|D|\leq\tr D=w$. This is the second bound.
+\end{proof}
+
+\subsection{An identity for the energies}
+In the rest of the section $Y$ is replaced by $QY$, so that $y_i=x_i+d_i$. This changes neither the energy nor the equations of equilibrium. For a pair $i<j$ put $s=|x_i-x_j|$, $r=|y_i-y_j|$ and
+\[
+ p=\ip{x_i-x_j}{d_i-d_j},\qquad q=|d_i-d_j|^2,\qquad L=\tfrac12|d_i+d_j|^2 .
+\]
+Then $r^2=s^2+2p+q$ and $|d_i|^2+|d_j|^2=L+\frac q2$. For a real number $\gamma$ put
+\begin{equation}\label{eq:theta}
+\begin{aligned}
+ \Theta(s,r;p,q,L)={}&(1+2\gamma)\Bigl(\frac1r-\frac1s\Bigr)+\frac{1+\gamma}{s^3}\Bigl(\frac{s^2}4\bigl(L+\tfrac q2\bigr)+p\Bigr)\\
+ &-\frac\gamma{r^3}\Bigl(\frac{r^2}4\bigl(L+\tfrac q2\bigr)-p-q\Bigr).
+\end{aligned}
+\end{equation}
+
+\begin{lemma}[Energy and equilibrium]\label{lem:identity}
+If $Y$ is stationary, then for every $\gamma$
+\[
+ (1+2\gamma)\bigl(E(Y)-E(\Xs)\bigr)=\sum_{i<j}\Theta(s_{ij},r_{ij};p_{ij},q_{ij},L_{ij}).
+\]
+\end{lemma}
+\begin{proof}
+Let $Z$ be stationary. We multiply the equation \eqref{eq:stationary} for $z_i$ by a vector $v_i$, use $1-\ip{z_i}{z_j}=\frac12|z_i-z_j|^2$ and add over $i$. The result is
+\[
+ \sum_{i<j}\frac1{|z_i-z_j|^3}\Bigl(\tfrac12|z_i-z_j|^2\bigl(\ip{z_i}{v_i}+\ip{z_j}{v_j}\bigr)-\ip{z_i-z_j}{v_i-v_j}\Bigr)=0 .
+\]
+We use this for $v_i=d_i$, once with $Z=\Xs$ and once with $Z=Y$. We have $\ip{x_i}{d_i}=-\frac12|d_i|^2$, $\ip{y_i}{d_i}=\frac12|d_i|^2$ and $\ip{y_i-y_j}{d_i-d_j}=p+q$. We multiply the equation for $\Xs$ by $-(1+\gamma)$ and the equation for $Y$ by $-\gamma$ and add both to $(1+2\gamma)(E(Y)-E(\Xs))$. This is the claim.
+\end{proof}
+
+The number $\gamma$ is a weight between the equations of equilibrium of $\Xs$ and of $Y$.
+
+\subsection{An inequality for each pair}
+For a vector $\beta\in\R^{11}$ let
+\[
+\begin{aligned}
+ \Pi_\beta(p,q,L)={}&q(\beta_0+\beta_2p+\beta_4q+\beta_5p^2)+p^2(\beta_1+\beta_3p+\beta_6p^2)\\
+ &+L(\beta_7+\beta_8p+\beta_9q+\beta_{10}p^2).
+\end{aligned}
+\]
+The six permutations of the coordinates divide the $465$ pairs of labels into $94$ classes. Every family has one vector $\beta$ for each class.
+
+\begin{lemma}[Pair inequality]\label{lem:pair}
+Take one of the three families, and let $i<j$ be a pair with the vector $\beta$, the window $[l,h]$ and the chord $s$ in $\Xs$. If $l\leq r\leq h$, $(r-s)^2\leq q$, $0\leq L\leq R^2-\frac q2$, $p=\frac12(r^2-s^2-q)$ and
+\begin{equation}\label{eq:sharp}
+ (r^2-s^2)^2\leq4(8-s^2-r^2)L ,
+\end{equation}
+then $\Pi_\beta(p,q,L)\leq\Theta(s,r;p,q,L)$.
+\end{lemma}
+\begin{proof}
+Both sides are affine in $L$. By \eqref{eq:sharp} there is a stored number $\xi$ for each part of the range of $r$ such that $L\geq\xi(r-s)^2$. So it is enough to show the inequality for $L=\xi(r-s)^2$ and for $L=R^2-\frac q2$. Put $u=r-s$ and $q=u^2+t$ with $t\geq0$. Then $s$, $u$ and $t$ determine $p$ and $q$. The chord $s$ lies in a short known interval. The range of $(u,t)$ is divided into boxes. On a box the difference of the two sides, multiplied by a positive number, is written in terms of three variables that are not negative, and the certificate shows that this polynomial has no negative coefficient. The three families have $1950$, $2082$ and $2396$ boxes for all classes together.
+\end{proof}
+
+The condition \eqref{eq:sharp} holds for our pairs. Since $|x_i-x_j|^2+|x_i+x_j|^2=4$, and in the same way for $Y$,
+\[
+ r^2-s^2=|x_i+x_j|^2-|y_i+y_j|^2=-\ip{(x_i+x_j)+(y_i+y_j)}{d_i+d_j},
+\]
+and the square of the right side is at most $2\bigl((4-s^2)+(4-r^2)\bigr)\cdot2L$.
+
+\subsection{The sum of the polynomials is positive}
+\begin{lemma}[Positivity of the sum]\label{lem:positive}
+Take one of the three families. Let $\beta_{ij}$ be the vector of the pair $i<j$ and $h_{ij}$ the upper end of its window. Let $d_0,\dots,d_{30}\in\R^3$ be vectors with $|x_i+d_i|=1$, $\sum_ix_i\times d_i=0$, $0<w=\sum_i|d_i|^2\leq R^2$ and $|x_i-x_j+d_i-d_j|\leq h_{ij}$ for all $i<j$. Then $\sum_{i<j}\Pi_{\beta_{ij}}(p_{ij},q_{ij},L_{ij})>0$.
+\end{lemma}
+\begin{proof}
+We write the sum as a sum of squares and of multiples of the hypotheses. For $u\in\R^3$ let $g(u)\in\R^9$ be the vector of the coordinates $u_k$ and of the six products $u_ku_l$ with $k\leq l$, and for $u,v\in\R^3$ let $g(u,v)\in\R^9$ be the vector of the products $u_kv_l$. The certificate contains
+\begin{itemize}
+\item for every pair $i<j$ linear forms $\ell_{ij,k}$ on $\R^{27}$, two vectors $\eta_{ij},\eta_{ji}\in\R^9$ and a quadratic form $\kappa_{ij}\geq0$ on $\R^6$, which is a sum of squares;
+\item for every point a quadratic form $\nu_i\geq0$ on $\R^3$, a sum of squares;
+\item numbers $m\geq0$ and $\lambda>0$, and a positive definite matrix $M$ of order $279=31\cdot9$.
+\end{itemize}
+Let $G=(g(d_0),\dots,g(d_{30}))\in\R^{279}$ and $e_i=|d_i|^2+2\ip{x_i}{d_i}$, and define $\mathcal D$ by the equation
+\begin{equation}\label{eq:sos}
+\begin{aligned}
+ \sum_{i<j}\Pi_{\beta_{ij}}={}&\sum_{i<j}\sum_{k}\ell_{ij,k}\bigl(g(d_i),g(d_j),g(d_i,d_j)\bigr)^2+G^{\mathsf T}MG+\lambda w\\
+ &+\sum_i\nu_i(d_i)\,(R^2-w)+\sum_{i<j}\kappa_{ij}(d_i,d_j)\bigl(h_{ij}^2-|x_i-x_j+d_i-d_j|^2\bigr)\\
+ &-m\,\Bigl|\sum_ix_i\times d_i\Bigr|^2-m\sum_ie_i^2+\sum_{i<j}\ip{e_i\eta_{ij}+e_j\eta_{ji}}{g(d_i,d_j)}+\mathcal D .
+\end{aligned}
+\end{equation}
+Both sides are polynomials in the $93$ coordinates of the $d_i$ of degree at most four, and every term contains the coordinates of at most two points. The certificate shows that all coefficients of $\mathcal D$ are so small that $|\mathcal D|<\lambda w$ for $0<w\leq R^2$.
+
+The terms in the first two lines of \eqref{eq:sos} are not negative, by the hypotheses. In the third line the sum over $x_i\times d_i$ vanishes, and $e_i=|x_i+d_i|^2-1=0$. So the sum on the left is at least $\lambda w+\mathcal D>0$.
+
+The matrix $M$ is treated as in Section~\ref{sub:certs}. The difference of the two sides of \eqref{eq:sos} is first computed with rounded coordinates of $\Xs$. Then its coefficients are integers in fixed units. They are obtained from one evaluation for each pair, in which every coefficient occupies a fixed number of binary digits of a large number. The change of the coefficients that comes from the rounding of the coordinates is bounded separately, and it is added to the bound for $\mathcal D$.
+\end{proof}
+
+\subsection{Conclusion}
+\begin{proof}[Proof of Proposition~\ref{prop:compare}]
+We use the orthogonal map of Lemma~\ref{lem:align}. In each family $12T<\alpha^2$ and $T\leq\alpha R^2-\frac5{12}R^4$. From $w^2/12\leq T$ we get $w<\alpha$. On $[0,\alpha]$ the function $\alpha w-\frac5{12}w^2$ is increasing, and it is at most $T$. So $w\leq R^2$. If $w=0$, then $QY=\Xs$, and $Y$ is the image of $\Xs$ under $Q^{-1}$. Suppose that $w>0$.
+
+The configuration $\Xs$ is stationary, so that Lemma~\ref{lem:identity} applies. The chord $r_{ij}$ lies in the window of the pair by hypothesis. Further $(r-s)^2\leq|d_i-d_j|^2=q$ by the triangle inequality, $L\geq0$, and $L+\frac q2=|d_i|^2+|d_j|^2\leq w\leq R^2$. So Lemmas~\ref{lem:pair} and~\ref{lem:positive} show that the sum in Lemma~\ref{lem:identity} is positive. Since $1+2\gamma>0$, we get $E(Y)>E(\Xs)$, a contradiction.
+\end{proof}
+
+{\sloppy In Lean the alignment is \lean{Ball.gram\_aligned} in \file{Ball/Align.lean} with the bound $\alpha$ in \lean{Ball.reference\_frame}. The identity is \lean{Ball.force\_identity} in \file{Ball/Force.lean}, and the inequality \eqref{eq:sharp} is \lean{Ball.sharp} in \file{Ball/Duel.lean}. The inequality of Lemma~\ref{lem:pair} is the definition \lean{Ball.SlotOK} and the statement of Lemma~\ref{lem:positive} is \lean{Ball.PosOK}. The latter is proved by \lean{Ball.Cert.pos\_ok} in \file{R5/P4.lean}. The combination of the two is \lean{Ball.duel}. The data of the three families are in the files of the folder \file{R5} whose names begin with \file{A}, \file{B7} and \file{W6}, and in the folder \file{Certificates/R5}. Proposition~\ref{prop:compare} is \lean{Ball.Cert.ball\_sound} in \file{R5/Finish.lean}, and \lean{Ball.Cert.families} in \file{R5/End.lean} says that the three families have the required properties. For a box of Section~\ref{sec:boxes} the comparison is applied after a relabelling, by the theorem \lean{Ball.Cert.Packed.exterior} in \file{R5/Packed.lean}. There the products of $\Xs$ are replaced by the rounded numbers $10^{-11}C_{ij}$ of Proposition~\ref{prop:ref}, and $T$ is made smaller by $80\cdot10^{-11}$, which is more than the effect of the rounding.\par}
+
+\section{Harmonic inequalities and distances}\label{sec:distances}
+
+From here to the end of Section~\ref{sec:final} let $Y=(y_0,\dots,y_{30})$ be a minimizer of the energy. Only two properties of a minimizer are used. The first is $E(Y)<V<U$. The second is the equation of equilibrium: by \eqref{eq:stationary}, for every $i$ and every vector $v$
+\begin{equation}\label{eq:force}
+\sum_{j\ne i}\frac{\ip{y_j}{v}-t_{ij}\ip{y_i}{v}}{r_{ij}^3}=0 .
+\end{equation}
+
+Several steps are certificates in the sense of Section~\ref{sub:certs}. Every inequality below becomes, after multiplication by a power of $r$ and the substitution $t=1-r^2/2$, the positivity of a polynomial with integer coefficients on an interval or on a rectangle. The domain is divided at stored points, and on every part the Bernstein coefficients are tested.
+
+\subsection{The harmonic bound}\label{sub:harmonic}
+
+Let $P_\ell$ be the Legendre polynomial of degree $\ell$ with $P_\ell(1)=1$. By the addition theorem there are maps $\Phi_\ell$ from the sphere to $\R^{2\ell+1}$ with $\ip{\Phi_\ell(x)}{\Phi_\ell(y)}=P_\ell(\ip xy)$. The components of $\Phi_\ell(x)$ are, for $0\le k\le\ell$ and $x=(x_1,x_2,x_3)$, the real part and, if $k\geq1$, the imaginary part of
+\[\sqrt{\omega_{\ell k}}\;P_\ell^{(k)}(x_3)\,(x_1+\mathrm ix_2)^k,\qquad \omega_{\ell0}=1,\quad \omega_{\ell k}=\frac{2(\ell-k)!}{(\ell+k)!}\quad(k\ge1).\]
+For coefficients $h_0,\dots,h_N$ put $H(t)=\sum_\ell h_\ell P_\ell(t)$. If $H(1-r^2/2)\le1/r$ for all distances that can occur, then a lower bound for $\sum_{i<j}H(t_{ij})$ is a lower bound for the energy.
+
+\begin{lemma}[Harmonic bound with marked directions]\label{lem:harmonic}
+Let $n_a$ be finitely many unit vectors, let $h_\ell\ge0$ for $1\le\ell\le N$, and let $q_{a\ell}$ be real numbers with $q_{a\ell}=0$ whenever $h_\ell=0$. Then
+\[\begin{aligned}\sum_{i<j}H(t_{ij})\ \ge\ {}&465h_0-\frac{31}2\sum_{\ell=1}^Nh_\ell+\sum_i\sum_a\sum_{\ell=1}^Nq_{a\ell}P_\ell(\ip{n_a}{y_i})\\&-\frac12\sum_{a,b}\sum_{\ell=1}^N\frac{q_{a\ell}q_{b\ell}}{h_\ell}P_\ell(\ip{n_a}{n_b}),\end{aligned}\]
+where the terms with $h_\ell=0$ are omitted.
+\end{lemma}
+\begin{proof}
+Put $v_\ell=\sum_i\Phi_\ell(y_i)$ and $s_\ell=\sum_aq_{a\ell}\Phi_\ell(n_a)$. Since $|v_\ell|^2=31+2\sum_{i<j}P_\ell(t_{ij})$, the left side is $465h_0-\frac{31}2\sum_{\ell\ge1}h_\ell+\frac12\sum_{\ell\ge1}h_\ell|v_\ell|^2$. For $h_\ell>0$ we have $\frac{h_\ell}2|v_\ell|^2\ge\ip{s_\ell}{v_\ell}-|s_\ell|^2/(2h_\ell)$. The inner products on the right are the sums in the statement.
+\end{proof}
+
+Without directions the lemma says $\sum_{i<j}H(t_{ij})\ge465h_0-\frac{31}2\sum_{\ell\ge1}h_\ell$. The proof does not use that $s_\ell$ has the special form above: any vectors $s_\ell$ may be inserted, and we call them \emph{shifts}. The bounds with marked points use derivatives of $\Phi_\ell$ as shifts. The numbers $1/h_\ell$ may be replaced by rational numbers $\varrho_\ell\geq1/h_\ell$, which makes the bound weaker but the check simpler. In this section and in Proposition~\ref{prop:three} all degrees $\ell$ are at most $17$.
+
+\subsection{Two marked points and the least distance}\label{sub:two}
+
+Let $x,e$ be orthonormal, $c(\varphi)=\cos\varphi\,x+\sin\varphi\,e$, and let $\Phi^j$ be the $j$-th derivative of $\Phi_\ell(c(\varphi))$ at $\varphi=0$. The shifts of order $0,1,2,3$ at $x$ in the direction $e$ are
+\[\Phi^0,\qquad\Phi^1,\qquad2\Phi^2+\ell(\ell+1)\Phi^0,\qquad4\Phi^3+(3\ell(\ell+1)-2)\Phi^1 .\]
+For a point $y$ with $u=\ip xy$, $w=\ip ey$ their products with $\Phi_\ell(y)$ are, by the differential equation of $P_\ell$,
+\[P_\ell(u),\qquad P'_\ell(u)\,w,\qquad P''_\ell(u)\,(2w^2-(1-u^2)),\qquad P'''_\ell(u)\,(4w^3-3w(1-u^2)).\]
+The products of such shifts with each other, also for two different points on the same great circle, are combinations of derivatives of $P_\ell(\cos\varphi)$.
+
+\begin{lemma}[Energy bound with two marked points]\label{lem:two}
+Let $x=y_i$, $y=y_j$ be two points of the minimizer and $t=\ip xy>-1$. Let $a_0,\dots,a_{17}$ be coefficients with $\sum_\ell a_\ell P_\ell(1-r^2/2)\le1/r$ for all chords $r$ of $Y$, and $a_\ell\ge0$ for $\ell\ge1$. Let $h_{\ell k}$ $(1\le\ell\le17,\ 0\le k\le3)$, $c$ and $\varrho_\ell\ge0$ be real numbers such that $a_\ell\varrho_\ell\ge1$ or $h_{\ell k}=0$ for all $k$. For the $29$ other points $z$ put $u=\ip xz$, $v=\ip yz$, $r=|x-z|$, $s=|y-z|$ and
+\begin{equation}\label{eq:free}
+f_t(z)=\frac1r+\frac1s+L_t(u,v)+L_t(v,u)+c\Bigl(\frac{v-tu}{r^3}+\frac{u-tv}{s^3}\Bigr),
+\end{equation}
+\[L_t(u,v)=\sum_{\ell,k}h_{\ell k}P_\ell^{(k)}(u)\,F_k\bigl(v-tu,(1-t^2)(1-u^2)\bigr),\]
+with $F_0=1$, $F_1(w,q)=w$, $F_2(w,q)=2w^2-q$ and $F_3(w,q)=4w^3-3wq$. Then
+\begin{equation}\label{eq:two}
+E(Y)\ \ge\ \frac{1+c(1+t)}{|x-y|}+\frac{29}2\Bigl(29a_0-\sum_{\ell=0}^{17}a_\ell\Bigr)-\frac12\sum_{\ell=1}^{17}\varrho_\ell\sum_{k,m}h_{\ell k}h_{\ell m}g_{\ell km}(t)+\sum_zf_t(z)
+\end{equation}
+with polynomials $g_{\ell km}$ that depend only on $\ell,k,m$.
+\end{lemma}
+\begin{proof}
+Let $t=\cos\theta$. Take the shifts at $x$ in the direction of $y$ and at $y$ in the direction of $x$, multiply the shifts of order $k$ by $h_{\ell k}\sin^k\theta$, and let $V_\ell$ be the sum over $k$ and both points. The unit vector $e$ at $x$ satisfies $\ip ez=(v-tu)/\sin\theta$, so $\sum_\ell\ip{V_\ell}{\Phi_\ell(z)}=L_t(u,v)+L_t(v,u)$. The number $|V_\ell|^2$ is the inner sum in \eqref{eq:two}; the powers of $\sin\theta$ combine to polynomials in $t$. Completing the squares for the $29$ other points as in Lemma~\ref{lem:harmonic} gives
+\[\sum_{\{z,z'\}}\frac1{|z-z'|}\ge\frac{29}2\Bigl(29a_0-\sum_{\ell=0}^{17}a_\ell\Bigr)+\sum_z\sum_\ell\ip{V_\ell}{\Phi_\ell(z)}-\frac12\sum_\ell\varrho_\ell|V_\ell|^2 .\]
+Now use \eqref{eq:force} for the point $x$ with $v=y$ and for the point $y$ with $v=x$, and add the two equations. Since $2(1-t^2)/|x-y|^3=(1+t)/|x-y|$, this gives
+\[\frac{1+t}{|x-y|}+\sum_z\Bigl(\frac{v-tu}{r^3}+\frac{u-tv}{s^3}\Bigr)=0 .\]
+Add $c$ times this equation and the terms $1/|x-y|$ and $1/r+1/s$.
+\end{proof}
+
+The lemma is used as follows. If $f_t(z)\ge m(t)$ for every position of $z$ that has to be considered, and if the right side of \eqref{eq:two} with $29\,m(t)$ in place of the last sum exceeds $U$, then the pair $x,y$ does not occur in a minimizer. The numbers $h_{\ell k}$ and $c$ are affine functions of $t$ on an interval, and $m$ is a polynomial of degree four in $t$. In the inequality $f_t(z)\ge m(t)$ the dependence on $t$ is written in the Bernstein basis of degree four. This gives five inequalities for functions of the two distances $r$ and $s$, which are checked on rectangles.
+
+\begin{proposition}[Least distance]\label{prop:sep}
+All chords of a minimizer exceed $0.519$.
+\end{proposition}
+\begin{proof}
+First let some chord be at most $0.400$. We use one function $H=\sum_{\ell\leq17}a_\ell P_\ell$ with $H(1-r^2/2)\leq1/r$ for all $r$. For $r\leq0.400$ the difference of the two sides is at least a stored number $g=0.23414\ldots$, and
+\[
+ 465a_0-\frac{31}2\sum_{\ell\ge1}a_\ell+g>U .
+\]
+So Lemma~\ref{lem:harmonic} without directions gives $E(Y)>U$, a contradiction. Now suppose that the least chord $r_{ij}$ is at most $0.519$. It lies in one of the intervals
+\[[0.400,0.478],\quad[0.478,0.505],\quad[0.505,0.515],\quad[0.515,0.518],\quad[0.518,0.519],\]
+and all other chords are at least the left end of this interval. For each interval there is a certificate for Lemma~\ref{lem:two} with its own coefficients $a_\ell$, in which the inequality for a free point is checked for all $r,s$ between the left end and $2$. So $E(Y)>U$, a contradiction.
+\end{proof}
+
+{\sloppy In Lean the harmonic bound is \lean{zonal\_marks} in \file{Harmonic.lean}. The addition theorem is derived from the differential equation of $P_\ell$ in \file{ZonalAddition.lean}. The form of Lemma~\ref{lem:two} that is applied to a pair is \lean{Two.pair\_excluded} in \file{TwoPairScal.lean}, and the proposition is \lean{Two.separation31} in \file{Separation31.lean}.\par}
+
+\subsection{Points in a supporting plane}\label{sub:planes}
+
+Let $n$ be a unit vector, and let two or three points $a_1,\dots,a_m$ of $Y$ lie in the plane $\ip nv=H$, where $0\le H<1$ and $\ip n{y_i}\le H$ for all $i$. We mark these points and use the normal $n$ as the axis of the coordinates. Put $s=\sqrt{1-H^2}$. The numbers $x_{jk}$ with $\ip{a_j}{a_k}=H^2+s^2x_{jk}$ are cosines of differences of longitudes, and $|a_j-a_k|=s\sqrt{2-2x_{jk}}$. Let $T_k$ be the Chebyshev polynomials and let $A_k(z,X)$ be the polynomials with $A_0=1$, $A_1=X$ and $A_{k+2}=2XA_{k+1}-(1-z^2)A_k$. They satisfy $A_k(z,\sqrt{1-z^2}\cos\varphi)=(1-z^2)^{k/2}\cos k\varphi$.
+
+\begin{lemma}[Energy bound with marks in a plane]\label{lem:plane}
+Let $a_\ell,\varrho_\ell$ be as in Lemma~\ref{lem:two}, and let $\lambda$ and $g_{\ell k}$ $(1\le\ell\le17,\ 0\le k\le\ell)$ be real numbers with $g_{\ell k}=0$ for all $k$ if $a_\ell\varrho_\ell<1$. Let $m\in\{2,3\}$ and $N=31-m$. Then
+\[\begin{aligned}E(Y)\ \ge\ {}&\frac N2\Bigl(Na_0-\sum_{\ell=0}^{17}a_\ell\Bigr)+(1+\lambda H)\sum_{j<k}\frac1{|a_j-a_k|}+\sum_y\sum_{j=1}^mh(a_j,y)\\&-\frac12\sum_{\ell\geq1}\varrho_\ell\sum_{k=0}^\ell\frac{g_{\ell k}^2}{\omega_{\ell k}}\Bigl(m+2\sum_{i<j}T_k(x_{ij})\Bigr),\end{aligned}\]
+where $y$ runs over the $N$ other points and, with $r=|a-y|$, $u=\ip ay$, $z=\ip ny$ and $X=(u-Hz)/s$,
+\[h(a,y)=\frac1r+\lambda\,\frac{z-Hu}{r^3}+\sum_{\ell,k}g_{\ell k}P_\ell^{(k)}(z)A_k(z,X).\]
+Moreover $m+2\sum_{i<j}T_k(x_{ij})\ge0$ for all $k$.
+\end{lemma}
+\begin{proof}
+Choose coordinates in which $n$ is the third axis. The components of order $k$ of $\Phi_\ell$ at a point with longitude $\varphi$ are $\sqrt{\omega_{\ell k}}\,(1-z^2)^{k/2}P_\ell^{(k)}(z)(\cos k\varphi,\sin k\varphi)$, where for $k=0$ the second one is omitted. As the shift of the mark with longitude $\varphi_j$ take the vector with the components $g_{\ell k}\omega_{\ell k}^{-1/2}(\cos k\varphi_j,\sin k\varphi_j)$. Its product with $\Phi_\ell(y)$ is $\sum_kg_{\ell k}P_\ell^{(k)}(z)A_k(z,X)$. The square of the norm of the sum of the shifts is $\sum_kg_{\ell k}^2\omega_{\ell k}^{-1}\bigl|\sum_je^{\mathrm ik\varphi_j}\bigr|^2$, and the last square is $m+2\sum_{i<j}T_k(x_{ij})$. Complete the squares for the $N$ other points, and add $\lambda$ times the equations \eqref{eq:force} for the marks with $v=n$. Another point $y$ contributes $\lambda(z-Hu)/r^3$, and a pair of marks contributes $2\lambda H(1-\ip{a_j}{a_k})/|a_j-a_k|^3=\lambda H/|a_j-a_k|$.
+\end{proof}
+
+The numbers $g_{\ell k}$ are stored for finitely many heights, called \emph{nodes}. All nodes are rational numbers $H$ for which $\sqrt{1-H^2}$ is rational. Suppose that the height $H$ of the plane lies between two neighbouring nodes. We move the marks along their meridians to the heights of the two nodes and keep their longitudes and the other points $y$ fixed. If $d$ bounds the difference of the polar angles of the two nodes, then the distance $r$ between a mark and another point $y$ changes by at most $d$. The chords of $Y$ are at least $0.519$, so we have $r\geq\delta$ for the moved marks, with a number $\delta>0$ such that $\delta+d\leq0.519$. At each of the two nodes the certificate gives a lower bound $\mu+q/r^3\leq h(a,y)$ with $q>0$ for all points $y$ of the sphere with $r\geq\delta$ and $\ip ny\leq Z$, where $Z$ is at least the height $H$ of the plane. It also gives a lower bound for the terms of the marks, which exceeds the number that is needed by a small surplus. Between the two nodes the numbers $g_{\ell k}$ are interpolated linearly in the polar angle. The cost of the shifts is a convex function of these numbers. The function $1/r+\lambda(z-Hu)/r^3$ has a second derivative in the angle that is at most a constant times $1/r^3$, and the term $q/r^3$ pays for the loss of the interpolation. The number $\lambda$ is the same at both nodes, and the surplus pays for the loss in the terms $(1+\lambda H)/|a_j-a_k|$. So two neighbouring nodes exclude all heights between them.
+
+\begin{proposition}[The hull contains a large ball]\label{prop:support}
+For every unit vector $n$ some point of the minimizer satisfies $\ip n{y_i}>0.845$.
+\end{proposition}
+\begin{proof}
+\emph{The number $0.835$.} Suppose that $\ip n{y_i}\leq0.835$ for all $i$. There are stored coefficients $h_\ell$ and $q_\ell$ and a number $m$ with $\sum_\ell h_\ell P_\ell(1-r^2/2)\leq1/r$ for $0<r\leq2$, with $\sum_{\ell\geq1}q_\ell P_\ell(v)\geq m$ for $-1\leq v\leq0.835$, and
+\[
+ 465h_0-\frac{31}2\sum_{\ell\ge1}h_\ell+31m-\frac12\sum_{h_\ell>0}\frac{q_\ell^2}{h_\ell}>U .
+\]
+Lemma~\ref{lem:harmonic} with the single direction $n$ gives $E(Y)>U$, a contradiction.
+
+\emph{The least supporting plane.} The continuous function $n\mapsto\max_i\ip n{y_i}$ has a minimum $H$ at some unit vector $n$, and $H>0.835$. We claim that for every unit vector $v\perp n$ some point $y$ of $Y$ with $\ip ny=H$ has $\ip vy>0$. Otherwise all products of $\cos\varphi\,n+\sin\varphi\,v$ with the points are less than $H$ for small $\varphi>0$, because $H>0$, and this contradicts the choice of $n$. By the claim the point $Hn$ lies in the convex hull of the points in the plane, and so in a triangle with three of them as corners. The three differences of their longitudes add up to $2\pi$, and each of them is at most $\pi$. So the sum of the cosines of these differences is at most $-1$.
+
+Suppose that $H\le0.845$. We use Lemma~\ref{lem:plane} for these three points with the seven nodes
+\[
+ \tfrac{819}{981}\approx0.8349,\ \ \tfrac{2300}{2741},\ \ \tfrac{5141}{6109},\ \ \tfrac{527}{625},\ \ \tfrac{6771}{8021},\ \ \tfrac{4840}{5731},\ \ \tfrac{686955}{812957}\approx0.84501 .
+\]
+The condition on the sum of the cosines is added to the terms of the marks with a multiplier. For all heights between the first and the last node the certificate gives $E(Y)>U$, a contradiction.
+\end{proof}
+
+In particular every supporting plane of the convex hull has a distance of more than $0.845$ from the origin, the origin is an inner point of the hull, and the hull contains the ball of radius $0.845$.
+
+\begin{proposition}[Two points in a supporting plane]\label{prop:longest}
+Two points of a minimizer that lie in a common supporting plane of the convex hull have a chord less than $1.0623$.
+\end{proposition}
+\begin{proof}
+Let $H>0.845$ be the height of the plane, and suppose that the chord $r$ of the two points is at least $1.0623$. The two points lie on a circle of radius $\sqrt{1-H^2}$. So $1.0623^2\leq r^2\leq4(1-H^2)$ and $H\leq0.8473$. Lemma~\ref{lem:plane} with $m=2$ and seven nodes from $\frac{2628555}{3110717}<0.845$ to $\frac{1049972}{1239197}>0.8473$ gives $E(Y)>U$, a contradiction.
+\end{proof}
+
+\begin{proposition}[Three points in a supporting plane]\label{prop:side}
+Among three points of a minimizer that lie in a common supporting plane of the convex hull there are two with a chord less than $0.850$.
+\end{proposition}
+\begin{proof}
+Let $H>0.845$ be the height of the plane. The sum of the squares of the sides of a triangle in a circle of radius $\sqrt{1-H^2}$ is at most $9(1-H^2)$. If all three chords are at least $0.850$, then $3\cdot0.850^2\leq9(1-H^2)$, so $H<0.8714$. Lemma~\ref{lem:plane} with $m=3$ and fourteen nodes from $\frac{4361}{5161}\approx0.84499$ to $\frac{4940}{5669}\approx0.87141$ gives $E(Y)>U$, a contradiction.
+\end{proof}
+
+{\sloppy In Lean Lemma~\ref{lem:plane} for three marks is \lean{Two.normal\_energy} in \file{TwoNormal.lean}, and the interpolation between nodes is \lean{Two.no\_three} in \file{TwoThree.lean} and \lean{Two.no\_two} in \file{LongPair.lean}. The three propositions are \lean{Two.support31}, with \lean{Two.cap835} for the first step and \lean{Two.least\_support} for the least supporting plane, \lean{Two.longest31} and \lean{Two.side16\_31}.\par}
+
+\subsection{Short pairs are exposed}\label{sub:exposed}
+
+Let $x=y_i$ and $y=y_j$ be two points, $t=\ip xy$ and $q=|x-y|^2$. The pair is \emph{exposed} if there is a vector $m$ with $\ip mx=\ip my>\ip mz$ for all other points $z$ of $Y$. Then the segment from $x$ to $y$ is an edge of the convex hull, and $\{x,y\}$ is an edge of every hull triangulation. Let $\nu$ be a unit vector orthogonal to $x$ and $y$. For another point $z$ put
+\[D(z)=\ip xz+\ip yz-1-t=\tfrac12\bigl(q-|x-z|^2-|y-z|^2\bigr).\]
+
+\begin{lemma}[Pairs that are not exposed]\label{lem:exposed}
+If $\{x,y\}$ is not exposed, then either some $z$ has $\ip\nu z=0$ and $D(z)\ge0$, or there are points $z,w$ with $\ip\nu z>0>\ip\nu w$ and
+\begin{equation}\label{eq:witness}
+\frac{D(z)}{|\ip\nu z|}+\frac{D(w)}{|\ip\nu w|}\ge0 .
+\end{equation}
+Moreover, if $q<4$, then with $D=D(z)$
+\begin{equation}\label{eq:normal}
+\ip\nu z^2=\frac q4-D-\frac{D^2}{4-q}-\frac{(\ip xz-\ip yz)^2}{q} .
+\end{equation}
+\end{lemma}
+\begin{proof}
+The vectors $m=x+y+\lambda\nu$ satisfy $\ip mx=\ip my=1+t$ and $\ip mz-(1+t)=D(z)+\lambda\ip\nu z$. If no $z$ has $\ip\nu z=0$ and $D(z)\ge0$, then $m$ exposes the pair as soon as $\lambda<-D(z)/|\ip\nu z|$ for all $z$ with $\ip\nu z>0$ and $\lambda>D(w)/|\ip\nu w|$ for all $w$ with $\ip\nu w<0$. Such a $\lambda$ exists unless some $z,w$ satisfy \eqref{eq:witness}. The formula \eqref{eq:normal} follows from the expansion of $z$ in the orthogonal vectors $x+y$, $x-y$ and $\nu$, since $|x+y|^2=4-q$, $|x-y|^2=q$ and $\ip z{x+y}=D+\frac12(4-q)$.
+\end{proof}
+
+\begin{lemma}[Energy bound with four marked points]\label{lem:four}
+Let $M$ be a set of four points of the minimizer. For every $X\in M$ let $G_X$ be a vector orthogonal to $X$. Let $a_\ell,\varrho_\ell$ be as in Lemma~\ref{lem:two}, and let $\kappa$ and $b_{\ell k}$ $(1\le\ell\le17,\ 0\le k\le2)$ be real numbers with $b_{\ell k}=0$ for all $k$ if $a_\ell\varrho_\ell<1$. Let $Q_{X,\ell}$ be the shift with
+\[\ip{Q_{X,\ell}}{\Phi_\ell(y)}=b_{\ell0}P_\ell(t)+b_{\ell1}\,u\,P'_\ell(t)+b_{\ell2}\bigl(2u^2-|G_X|^2(1-t^2)\bigr)P''_\ell(t),\]
+where $t=\ip Xy$ and $u=\ip{G_X}y$.
+Suppose that $\sum_\ell\varrho_\ell|Q_{X,\ell}|^2\le C$ for all $X\in M$ and that for all $X\in M$ and all $y\notin M$
+\begin{equation}\label{eq:fourfree}
+\frac1{|X-y|}+\kappa\,\frac{\ip{G_X}y}{|X-y|^3}+\sum_\ell\ip{Q_{X,\ell}}{\Phi_\ell(y)}\ \ge\ \mu .
+\end{equation}
+Then
+\[E(Y)\ \ge\ \frac{27}2\Bigl(27a_0-\sum_{\ell=0}^{17}a_\ell\Bigr)+108\mu-2C+\sum_{\{X,X'\}\subset M}W_{XX'},\]
+\[W_{XX'}=\frac1{|X-X'|}+\kappa\,\frac{\ip{G_X}{X'}+\ip{G_{X'}}X}{|X-X'|^3}-\sum_\ell\varrho_\ell\ip{Q_{X,\ell}}{Q_{X',\ell}} .\]
+\end{lemma}
+\begin{proof}
+Add $\kappa$ times the equations \eqref{eq:force} for the four points $X$ with $v=G_X$. Complete the squares for the $27$ points outside $M$ with the shifts $\sum_{X\in M}Q_{X,\ell}$. Each of these points receives at least $4\mu$ by \eqref{eq:fourfree}. The square of the norm of the sum of the shifts gives the terms with $|Q_{X,\ell}|^2$, which cost at most $2C$, and the mixed products, which belong to $W_{XX'}$.
+\end{proof}
+
+\begin{proposition}[Short pairs are exposed]\label{prop:exposed}
+In a minimizer every pair with a chord of at most $0.853$ is exposed. So it is an edge of every hull triangulation, and pairs that are not edges have chords greater than $0.853$.
+\end{proposition}
+\begin{proof}
+Let $q\le0.853^2$, and suppose that $\{x,y\}$ is not exposed. By Lemma~\ref{lem:exposed} some point $z$ has $\xi:=D(z)\ge0$. By Proposition~\ref{prop:sep} all chords exceed $0.519$, and $0.519^2=0.269361$. Hence
+\begin{equation}\label{eq:xi}
+2(0.269361+\xi)\le q\le0.727609 .
+\end{equation}
+The difference $\ip xz-\ip yz$ is at most $\frac q2-0.269361-\xi$ in absolute value, so \eqref{eq:normal} gives a positive lower bound for $\ip\nu z^2$ in terms of $q$ and $\xi$. In particular the first alternative of Lemma~\ref{lem:exposed} is impossible, and there are two points $z,w$ as in \eqref{eq:witness}, where we may assume $\xi=D(z)\ge0$. For the other point \eqref{eq:witness} and the same formula give $D(w)\ge-\eta(\xi)$ with an explicit function $\eta$.
+
+Let $n=(x+y)/|x+y|$. The two points $x,y$ have the same height $\ip nx=\sqrt{1-q/4}=:h$, and $z,w$ have the heights
+\[a=\ip nz=h+\frac{D(z)}{2h},\qquad b=\ip nw=h+\frac{D(w)}{2h} .\]
+By \eqref{eq:xi} we have $0.9044<h<0.9304$ and $h\le a<0.9568$. We apply Lemma~\ref{lem:four} to $M=\{x,y,z,w\}$ with vectors $G_X=p_X(n-\ip nXX)$ that point to $n$. The numbers $p_X$ are fixed on each of sixteen intervals for $a$, which have the ends
+\[\begin{gathered}
+0.9044,\ 0.9092,\ 0.9140,\ 0.9176,\ 0.9204,\ 0.9225,\ 0.9246,\ 0.9263,\ 0.9280,\\
+0.9297,\ 0.9314,\ 0.9335,\ 0.9356,\ 0.9384,\ 0.9432,\ 0.9523,\ 0.9568 .
+\end{gathered}\]
+The inequality \eqref{eq:fourfree} is quadratic in $u$, and $u^2\le|G_X|^2(1-t^2)$. It follows from two inequalities for the coefficients in one variable. After multiplication by $|X-X'|^3$ the function $W_{XX'}$ is a polynomial in the heights of $X,X'$ and in their distance. The certificate gives a lower bound for $W_{XX'}$ itself. This bound is the sum of an affine function of the two heights and of a multiple of an expression that contains the product $\ip X{X'}$. For $\{x,y\}$ the expression is $\ip xy-2h^2+1=0$. For the two pairs of $x,y$ with $z$ it is $\ip Xz-ha$ with the same factor, and the sum of the two terms vanishes; the same holds for $w$. For $\{z,w\}$ the factor is not negative and the expression is
+\[
+ 2(\ip zw-ab)+m_1(1-a^2)+m_2(1-b^2),\qquad m_1,m_2\geq0,\quad m_1m_2\geq1 .
+\]
+It is nonnegative, because the Gram determinant of $n,z,w$ gives $(\ip zw-ab)^2\leq(1-a^2)(1-b^2)$. So this term is omitted. What is left of the sum of all terms is an affine function of $h,a,b$. The interval of $\xi$ is divided into small steps, the bounds for $h,a,b$ in terms of $\xi$ and $\eta(\xi)$ are inserted, and one number has to be positive in each step.
+
+So $E(Y)>U$, a contradiction. For the second statement let $m$ expose the pair. The point $\frac12(x+y)$ is a boundary point of the hull and lies in a triangle of $T$. Write it as a convex combination of the three vertices. The vertices with positive coefficients have the same product with $m$ as $x$ and $y$, so they are among $x,y$, and both occur.
+\end{proof}
+
+{\sloppy In Lean the alternatives of Lemma~\ref{lem:exposed} are \lean{Two.exposed\_or}, and \eqref{eq:normal} is \lean{Two.normal\_sq}. The proposition is \lean{Two.exposure31} in \file{Exposure31.lean} with the combination of the parts in \lean{Two.four\_contra}, and the consequence for the edges is \lean{Two.edge\_of\_exposed}. The five propositions of this section are collected in the structure \lean{Bounds31}, and \lean{p3} in \file{Bounds.lean} says that every minimizer satisfies it.\par}
+
+\section{The triangulation of the convex hull}\label{sec:hull}
+
+\subsection{Hull triangulations}\label{sub:triang}
+
+By Proposition~\ref{prop:support} the origin is an inner point of the convex hull $K$ of the minimizer $Y$. Every two-dimensional face of $K$ is a convex polygon with vertices in $Y$. In each polygon with more than three vertices we choose one vertex, and we cut the polygon into triangles by the diagonals from this vertex. The triangles obtained in this way form a hull triangulation $T$ of $Y$. All statements below hold for every choice of these vertices.
+
+\begin{lemma}[Incidences]\label{lem:incidence}
+Let $T$ be a hull triangulation of $Y$.
+\begin{enumerate}
+\item[(a)] The faces of $T$ cover the boundary of $K$, two of them meet exactly in the convex hull of their common vertices, and every ray from the origin meets the boundary in one point. Every edge lies in exactly two faces, and the faces at a vertex form one cycle around it.
+\item[(b)] If $\{i,j,k\}$ and $\{i,j,l\}$ are different faces, then $y_k$ and $y_l$ lie strictly on different sides of the plane through $0,y_i,y_j$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) A supporting plane of $K$ that contains at most two of the points can be rotated about them until it contains a further one, as long as the origin is an inner point. So every boundary point of $K$ lies in a supporting plane with at least three points of $Y$, and hence in a triangle of the polygon of this plane. Two triangles of one polygon meet in the convex hull of their common vertices. Two different polygons meet in a common vertex, a common side or not at all, because their intersection lies in both supporting planes. The statement on rays holds for every convex body with the origin as an inner point. The last statement follows, since the projection of the faces to the sphere is a triangulation of the sphere.
+
+(b) Otherwise the radial projections of the two triangles to the sphere would overlap near the middle of the common side, which contradicts (a).
+\end{proof}
+
+\begin{lemma}[Length of an edge]\label{lem:edge}
+Every edge of $T$ has a product greater than $0.428$ and a chord between $0.519$ and $1.0623$. Every face has a side less than $0.850$.
+\end{lemma}
+\begin{proof}
+An edge lies in a face, and the supporting plane of the face has the form $\ip nv=s$ with $s>0.845$ by Proposition~\ref{prop:support}. Then $2+2t_{ij}=|y_i+y_j|^2\ge4s^2$, so $t_{ij}\geq2s^2-1>0.428$. The other statements are Propositions~\ref{prop:sep}, \ref{prop:longest} and~\ref{prop:side}.
+\end{proof}
+
+{\sloppy In Lean a hull triangulation is a term of the structure \lean{CaseGeometry.Faceted}, and its existence is \lean{CaseGeometry.chooseFacets}. The first statement of Lemma~\ref{lem:incidence} is \lean{CaseGeometry.Faceted.boundary\_tiles} for the triangles and \lean{CaseGeometry.boundary\_facets} for the polygons. The facts of this subsection are proved in the files whose names begin with \file{Hull}.\par}
+
+\subsection{No vertex of degree three}\label{sub:three}
+
+\begin{lemma}[Three directions]\label{lem:directions}
+Let $a,b,c$ be unit vectors with $xa+yb+zc=0$ for some $x,y,z>0$, and let $p,q,r$ be unit vectors. Then
+\[(\ip pa+\ip pb)+(\ip qb+\ip qc)+(\ip rc+\ip ra)\le3 .\]
+If the six products are at least $0.42$, then $\ip pq,\ip qr,\ip rp\le0.44$. The case that $\ip pa,\ip pb\geq0.65$ and that the other four products are at least $0.42$ is impossible.
+\end{lemma}
+\begin{proof}
+The vectors $a,b,c$ lie in a plane, and the angles between neighbours sum to $2\pi$. So $|a+b|$, $|b+c|$, $|c+a|$ are $2\cos\alpha,2\cos\beta,2\cos\gamma$ with $\alpha+\beta+\gamma=\pi$ and angles at most $\frac\pi2$, and the sum of these three numbers is at most $3$. Since $\ip pa+\ip pb\le|a+b|$, the first claim follows. The other claims are elementary consequences: the lower bounds for the products bound the angles between $a$, $b$ and $c$ from above, and then $c$ is nearly opposite to $p$ while its product with $q$ is at least $0.42$.
+\end{proof}
+
+\begin{proposition}[Degrees are at least four]\label{prop:three}
+Every vertex of $T$ has degree at least $4$.
+\end{proposition}
+\begin{proof}
+The faces at a vertex form a cycle, so every degree is at least $3$. Suppose that $y_l$ has exactly three neighbours $y_i,y_j,y_k$. Then $T$ has exactly three faces at $y_l$, and $y_l=xy_i+yy_j+zy_k$ with $x,y,z>0$. By Proposition~\ref{prop:exposed} the other $27$ points have distances greater than $0.853$ from $y_l$. Let $n_1,n_2,n_3$ be the unit normals of the supporting planes of the three faces and $s_1,s_2,s_3>0.845$ their heights. So $\ip{n_\nu}{y_l}=s_\nu$, and the same product occurs for the two other corners of the face.
+
+\emph{Positions.} For a vector $v$ let $\hat v$ be the unit vector in the direction of $v-\ip{y_l}vy_l$. The vectors $\hat y_i,\hat y_j,\hat y_k$ have a vanishing combination with positive coefficients. If $p$ is a corner in the plane of $n_\nu$ and $r=|p-y_l|$, then
+\begin{equation}\label{eq:hat}
+\ip{\hat n_\nu}{\hat p}=\frac r{\sqrt{4-r^2}}\cdot\frac{s_\nu}{\sqrt{1-s_\nu^2}} .
+\end{equation}
+Since $r>0.519$ and $s_\nu>0.845$, this is at least $0.42$, and it is at least $0.65$ if $s_\nu>0.925$. By Lemma~\ref{lem:directions} the six products \eqref{eq:hat} have a sum of at most $3$, all $s_\nu$ are at most $0.925$, and the products of different vectors $\hat n_\nu$ are at most $0.44$. Hence $0.39\leq\ip{n_\nu}{n_{\nu'}}\leq0.94$ for $\nu\neq\nu'$.
+
+\emph{Energy.} We use Lemma~\ref{lem:harmonic} for the $30$ points different from $y_l$, with a series $m_0,\dots,m_{17}$, a shift $\sum e_\ell\Phi_\ell(y_l)$ of the marked point $y_l$ and shifts $\sum u_\ell(s_\nu)\Phi_\ell(n_\nu)$ for the three planes. Here $u_\ell(s)=sf_\ell-g_\ell$ is affine in the height $s$. The stored numbers $f_\ell,g_\ell$ satisfy
+\begin{equation}\label{eq:planes}
+\sum_{\ell=0}^{17}u_\ell(s)P_\ell(v)\ge0\qquad(0.845\le s\le0.925,\ -1\le v\le s).
+\end{equation}
+Here $m_\ell\geq0$ for $\ell\geq1$. Let $\varrho_\ell\geq0$ be numbers such that $m_\ell\varrho_\ell\geq1$ or $e_\ell=f_\ell=g_\ell=0$. With $\mathcal K(r)=1/r+\sum_{\ell\geq1}e_\ell P_\ell(1-r^2/2)$ and a number $\zeta$ with $\mathcal K(r)\ge\zeta$ on $[0.853,2]$ put
+\[\begin{aligned}
+\beta&=\tfrac12\Bigl(900m_0-30\sum_{\ell=0}^{17}m_\ell\Bigr)-\tfrac12\sum_{\ell\ge1}\varrho_\ell e_\ell^2+27\zeta-U,\\
+A(s)&=-30u_0(s)-\sum_{\ell\ge1}\varrho_\ell u_\ell(s)\bigl(e_\ell P_\ell(s)+\tfrac12u_\ell(s)\bigr),\\
+B(s,s',v)&=-\sum_{\ell\ge1}\varrho_\ell u_\ell(s)u_\ell(s')P_\ell(v).
+\end{aligned}\]
+The $27$ points that are not neighbours of $y_l$ contribute at least $\zeta$ each to the terms with $y_l$, and we obtain
+\begin{equation}\label{eq:threeenergy}
+E(Y)\ge U+\beta+\sum_{p}\mathcal K(|y_l-p|)+\sum_\nu A(s_\nu)+\sum_{\nu<\nu'}B(s_\nu,s_{\nu'},\ip{n_\nu}{n_{\nu'}}),
+\end{equation}
+where $p$ runs over the three neighbours.
+
+\emph{The certificate.} There are a constant $c\geq0$ and a function $w(s)$ with
+\begin{align}
+\tfrac13\beta+\mathcal K(r)+A(s)+w(s)+c(2x-1)&>0,\label{eq:inc}\\
+\tfrac12\bigl(w(s)+w(s')\bigr)&\le B(s,s',v),\label{eq:cross}
+\end{align}
+the first one for $s\in[0.845,0.925]$, $r\in[0.519,1.063]$ and the number $x$ that \eqref{eq:hat} assigns to $r$ and $s$, the second one for $s,s'\in[0.845,0.925]$ and $0.39\le v\le0.94$. Add \eqref{eq:inc} for the six incidences of a plane and a neighbour of $y_l$ in it. Each plane occurs twice and each neighbour occurs twice, and the six numbers $x$ have a sum of at most $3$. Half of this sum says $\beta+\sum\mathcal K+\sum A+\sum_\nu w(s_\nu)>0$. By \eqref{eq:cross} the three terms $B$ in \eqref{eq:threeenergy} are at least $\sum_\nu w(s_\nu)$. So $E(Y)>U$, a contradiction.
+\end{proof}
+
+{\sloppy In Lean this is \lean{noThree31} in \file{NoThree31.lean}. The inequality \eqref{eq:threeenergy} is \lean{Fan.energy\_bound}, the conclusion from the certificate is \lean{Fan.noThree\_of}, and the statements of Lemma~\ref{lem:directions} are \lean{Fan.six\_le} and \lean{Fan.apart31}. The data are in \file{TriData31.lean}.\par}
+
+\subsection{Every cycle of three edges is a face}\label{sub:cycle}
+
+\begin{proposition}[Cycles of three edges]\label{prop:cycle}
+Three points of the minimizer that are pairwise joined by edges of $T$ form a face of $T$.
+\end{proposition}
+\begin{proof}
+Let $y_i,y_j,y_k$ be pairwise joined by edges, and suppose that $\{i,j,k\}$ is not a face. The three edges have products greater than $0.428$. The three points are linearly independent, since otherwise two of the three arcs between them would overlap. Consider the cone of the combinations $xy_i+yy_j+zy_k$ with $x,y,z\geq0$. By Lemma~\ref{lem:incidence} no edge of $T$ crosses the three sides of this cone, so the cone is a union of cones over faces of $T$. Let $F$ be the number of these faces.
+
+\emph{The number of faces.} There are points of $Y$ inside the cone, because a triangulation of the triangle without further vertices consists of the triangle alone. Let $y_v$ be such a point. It has at least four neighbours by Proposition~\ref{prop:three}, and all of them lie in the closed cone. So one of them, $y_w$, is different from $y_i,y_j,y_k$ and lies inside as well. All faces at $y_v$ and at $y_w$ belong to the cone. There are at least four at each of the two points, and exactly two contain both. So $F\geq6$. If $e$ is the number of edges inside, then $3F=3+2e$. So $F$ is odd, and $F\geq7$.
+
+\emph{Determinants.} For a unit vector $y$ in the cone let $c_yy$ be the point of the plane through $y_i,y_j,y_k$ on the same ray. A point of the triangle with the corners $y_i,y_j,y_k$ has at least the length $\sqrt{(1+2\cdot0.428)/3}>0.786$. So $c_y>0.786$, and $c_y=1$ at the three corners. The points $c_yy$ divide the plane triangle into $F$ triangles, and the determinants of the triangles with the same orientation add up. This gives
+\begin{equation}\label{eq:dets}
+ \sum_{\{u,v,w\}}c_uc_vc_w\,|\det(y_u,y_v,y_w)|=|\det(y_i,y_j,y_k)|
+\end{equation}
+with a sum over the $F$ faces. The determinant on the right is less than $0.781$: for given sum of the three products it is largest if they are equal, and $(1-t)^2(1+2t)<0.781^2$ for $0.428\leq t\leq1$.
+
+\emph{The size of a face.} We claim that $|\det(y_u,y_v,y_w)|>0.187$ for every face. Let $A\leq B\leq C$ be the squares of its sides, so $A>a:=0.269$, and let $\Delta$ be the square of the determinant. If $C\geq0.8$, let $h>0.845$ be the height of the supporting plane. The three points lie on a circle of radius $\sqrt{1-h^2}$, and this gives $4(1-h^2)\Delta=h^2ABC$. So $\Delta>0.187^2$. If $C<0.8$, then
+\[
+ 4\Delta=2AB+2BC+2CA-A^2-B^2-C^2-ABC
+\]
+is increasing in $A$ and in $B$ up to the value $C$. So $4\Delta\geq C(4a-a^2-C)$. This function is concave in $C$, and its values at $a$ and at $0.8$ are greater than $4\cdot0.187^2$.
+
+\emph{Conclusion.} The three sides of the triangle belong to three different faces, since a face with two of them would have the corners $y_i,y_j,y_k$. In \eqref{eq:dets} these three faces have two corners with $c=1$, so the left side is at least
+\[
+ 0.187\,(3\cdot0.786+4\cdot0.786^3)>0.80>0.781 ,
+\]
+a contradiction.
+\end{proof}
+
+The formula for $4(1-h^2)\Delta$ will be used again. For three points of the sphere let $R_1,R_2,R_3$ be the squares of their distances and $\Delta$ the square of their determinant. If their plane has a height of at least $h$, then
+\begin{equation}\label{eq:height}
+ 4(1-h^2)\Delta\geq h^2R_1R_2R_3 .
+\end{equation}
+
+In Lean the proposition is \lean{CaseGeometry.Faceted.facial} in \file{Facial.lean}. The estimates for the determinants are in the files whose names begin with \file{Disk}, where the count of the faces is carried out with weights at the edges.
+
+\begin{lemma}[Angle sums and numbers of faces]\label{lem:euler}
+For a face $\{i,j,k\}$ let $\alpha_i$ be its angle at $y_i$, that is, the angle of the spherical triangle, with
+\begin{equation}\label{eq:angle}
+\cos\alpha_i=\frac{t_{jk}-t_{ij}t_{ik}}{\sqrt{(1-t_{ij}^2)(1-t_{ik}^2)}} .
+\end{equation}
+At every vertex the angles of the faces sum to $2\pi$. The triangulation $T$ has $87$ edges and $58$ faces, there are $378$ pairs that are not edges, and $\sum_id_i=174$.
+\end{lemma}
+\begin{proof}
+The faces at $y_i$ project to spherical triangles that surround $y_i$ and meet only along their sides, which gives the first statement. For the second one let $e$ and $f$ be the numbers of edges and faces. Every edge lies in two faces, so $3f=2e$, and Euler's formula $31-e+f=2$ for the triangulation of the sphere gives $e=87$ and $f=58$. The number of all pairs is $465$, and every edge is counted by two degrees.
+\end{proof}
+
+In Lean the sum of the angles is \lean{CaseGeometry.Faceted.angle\_sum}. The numbers are \lean{CaseGeometry.Faceted.sphere\_counts}, where Euler's formula is proved by counting signs at the corners of the faces.
+
+\subsection{Two adjacent faces}\label{sub:hinge}
+
+Let $\{i,j\}$ be an edge with the faces $\{i,j,k\}$ and $\{i,j,l\}$. We put
+\begin{equation}\label{eq:RS}
+ R=r_{ij}^2,\qquad R'=r_{kl}^2,\qquad S=r_{ik}^2+r_{jk}^2+r_{il}^2+r_{jl}^2 .
+\end{equation}
+
+\begin{proposition}[Inequalities at an edge]\label{prop:hinge}
+\leavevmode
+\begin{enumerate}
+\item[(a)] The opposite pair $\{k,l\}$ is not an edge. So $r_{kl}>0.853$.
+\item[(b)] $R+R'\leq S$, and for every real number $\lambda$
+\[
+ R'\leq4-8\lambda+(4-R)\lambda^2+\lambda S .
+\]
+\item[(c)] $\displaystyle\frac{r_{ik}^2+r_{jk}^2-r_{ij}^2}{r_{ik}r_{jk}}+\frac{r_{il}^2+r_{jl}^2-r_{ij}^2}{r_{il}r_{jl}}\ \ge\ 0 .$
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(a) If $\{k,l\}$ were an edge, then $\{i,k,l\}$ and $\{j,k,l\}$ would be faces by Proposition~\ref{prop:cycle}. Then $y_j,y_k,y_l$ would already form the cycle of neighbours of $y_i$, and $y_i$ would have degree $3$, which contradicts Proposition~\ref{prop:three}. The second statement is Proposition~\ref{prop:exposed}.
+
+(b) The first inequality is $|y_i+y_j-y_k-y_l|^2\ge0$. For the second one we use $|y_k+y_l|^2=4-R'$, $|y_i+y_j|^2=4-R$ and $\ip{y_i+y_j}{y_k+y_l}=4-\frac12S$ in $|y_k+y_l-\lambda(y_i+y_j)|^2\geq0$.
+
+(c) For $m\in\{k,l\}$ let $N_m=1+t_{ij}-t_{im}-t_{jm}$, so $2N_m=r_{im}^2+r_{jm}^2-r_{ij}^2$, and $\Delta_m=\det(y_i,y_j,y_m)$. Let $\nu$ be a unit vector orthogonal to $y_i$ and $y_j$, so $\Delta_m=\pm\sqrt{1-t_{ij}^2}\,\ip\nu{y_m}$ with the same sign for all $m$. The normal of the supporting plane of $\{i,j,k\}$ is a positive multiple of $y_i+y_j+\lambda\nu$ for some $\lambda$. So $\lambda\ip\nu{y_m}\le N_m$ for all $m$, with equality for $m=k$. By Lemma~\ref{lem:incidence}(b) the numbers $\ip\nu{y_k}$ and $\ip\nu{y_l}$ have opposite signs, hence
+\[\frac{N_k}{|\Delta_k|}+\frac{N_l}{|\Delta_l|}\ge0 .\]
+The formula for the Gram determinant gives
+\[\Delta_m^2+N_m^2=2(1+t_{ij})(1-t_{im})(1-t_{jm})=\tfrac12(1+t_{ij})\,r_{im}^2r_{jm}^2 .\]
+So $2N_m/(r_{im}r_{jm})=\sqrt{2(1+t_{ij})}\;\psi(N_m/|\Delta_m|)$ with the function $\psi(a)=a/\sqrt{1+a^2}$, which is odd and increasing. Hence $a+b\ge0$ implies $\psi(a)+\psi(b)\ge0$.
+\end{proof}
+
+A pair can be opposite to two different edges. The energy bound uses it for at most one of them. We call the edge $\{i,j\}$ \emph{eligible} if
+\begin{equation}\label{eq:eligible}
+ S-R<1.23\qquad\text{or}\qquad R\geq0.70\ \text{ and }\ S-R<1.47 .
+\end{equation}
+
+\begin{proposition}[Eligible edges]\label{prop:unique}
+Two eligible edges with the same opposite pair are equal.
+\end{proposition}
+\begin{proof}
+Let $\{i,j\}$ be eligible with the opposite pair $\{k,l\}$. Since $\Delta_k$ and $\Delta_l$ have opposite signs, the vector $|\Delta_l|y_k+|\Delta_k|y_l$ lies in the plane of $y_i,y_j$. Write it as $\mu y_i+\mu'y_j$. We claim that $\mu,\mu'>0$. By symmetry it is enough to consider $\mu'$, and
+\[
+ (1-t_{ij}^2)\mu'=|\Delta_l|(t_{jk}-t_{ij}t_{ik})+|\Delta_k|(t_{jl}-t_{ij}t_{il}) .
+\]
+All products of edges lie between $0.428$ and $0.86532$, and \eqref{eq:eligible} is a lower bound for $t_{ik}+t_{jk}+t_{il}+t_{jl}-t_{ij}=3-\frac12(S-R)$. From this one finds that both brackets are positive, or that one is positive and outweighs the other one. This elementary discussion is carried out in the file \file{Eligible.lean}.
+
+By the claim the arc from $y_k$ to $y_l$ on the sphere crosses the inner part of the arc from $y_i$ to $y_j$, and up to this point it runs in the interior of the spherical triangle $y_iy_jy_k$. Now let $\{i',j'\}$ be a second eligible edge with the opposite pair $\{k,l\}$. The same arc starts at $y_k$ in the interior of the triangle $y_{i'}y_{j'}y_k$. The interiors of two different faces are disjoint, so $\{i,j,k\}=\{i',j',k\}$ and $\{i,j\}=\{i',j'\}$.
+\end{proof}
+
+{\sloppy In Lean the statements of Proposition~\ref{prop:hinge} are \lean{opposite\_nonedge}, \lean{quadrilateral}, \lean{free\_lambda} and \lean{turn\_sign} in \file{FanEdge.lean}. The condition \eqref{eq:eligible} is \lean{Eligible}, and Proposition~\ref{prop:unique} is \lean{eligible\_unique} in \file{Crossing.lean}.\par}
+
+\subsection{Common neighbours}\label{sub:common}
+
+\begin{proposition}[Common neighbours]\label{prop:common}
+If $i\neq j$ and $r_{ij}\leq1.049$, then some vertex is joined to both $i$ and $j$ by edges of $T$.
+\end{proposition}
+\begin{proof}
+If $\{i,j\}$ is an edge, the third corner of an adjacent face has this property. Suppose that $\{i,j\}$ is not an edge and that there is no common neighbour. We first note that two disjoint pairs of points have chords with a sum greater than $1.055$. This is shown by a certificate for Lemma~\ref{lem:two}, in which the constant coefficient $a_0$ is increased and the short chord of the second pair pays for it.
+
+Let $y_k$ be a point different from $y_i,y_j$ with the largest product with $y_i+y_j$. The pair $\{i,j\}$ is not exposed by the vector $y_i+y_j$, since otherwise it would be an edge. So $\ip{y_i+y_j}{y_k}\geq\ip{y_i+y_j}{y_i}$, that is, $r_{ik}^2+r_{jk}^2\leq r_{ij}^2$. If $r_{ik}=r_{jk}$, then both numbers are at most $1.049/\sqrt2<0.853$, and $k$ is a common neighbour by Proposition~\ref{prop:exposed}. So we may assume $r_{ik}<r_{jk}$. Then $r_{ik}\leq0.853$, and $\{i,k\}$ is an edge. We show that $\{j,k\}$ is an edge as well, which contradicts the assumption.
+
+\emph{Coordinates.} Let $d=r_{ij}^2/4$, and let $\nu$ be the unit vector orthogonal to $y_i$ and $y_j$ with $\ip\nu{y_k}\geq0$. Since $r_{ij}\leq1.049$, we have $4d\leq1.049^2$, and $e:=d/(1-d)$ is less than $0.39$. For a point $w$ of the sphere put
+\[
+ p(w)=\frac{\ip{y_i+y_j}{w-y_i}}{2d},\qquad b(w)=\frac{\ip{y_j-y_i}{w}}{2d},\qquad c(w)=\frac{\ip\nu w}{\sqrt d} .
+\]
+Then $y_i$ has the coordinates $(0,-1,0)$ and $y_j$ has the coordinates $(0,1,0)$. We write $p_l,b_l,c_l$ for the coordinates of $y_l$. By the choice of $k$ we have $p_k\geq0$ and $p_l\leq p_k$ for all $l\neq i,j$. Since $y_k$ is nearer to $y_i$, we have $b_k<0$. For all indices $l,m$
+\[
+ \ip{y_l}{y_m}=1-d+d\,(p_l+p_m+e\,p_lp_m+b_lb_m+c_lc_m),
+\]
+and hence
+\[
+ b_l^2+c_l^2=1-2p_l-e\,p_l^2,\qquad r_{il}^2=2d(1-p_l+b_l),\qquad r_{jl}^2=2d(1-p_l-b_l).
+\]
+Put $\mu=0.51044$. All chords are greater than $0.519$, and $4d\leq1.049^2$. So the last two equations give $p_l+|b_l|<\mu$ for $l\neq i,j$, and the first one gives
+\begin{equation}\label{eq:sepcap}
+ p_l+p_m+e\,p_lp_m+b_lb_m+c_lc_m<\mu\qquad(l\neq m).
+\end{equation}
+
+\emph{Points with $p_l<0$.} From $(b_l-\mu)^2+(c_l-0.8599)^2\geq0$ and $b_l^2+c_l^2\leq1-2p_l$ we obtain
+\[
+ 2\mu b_l+2\cdot0.8599\,c_l\leq1-2p_l+\mu^2+0.8599^2 .
+\]
+Together with $b_l<\mu-p_l$ this gives, with $\tau=1.757$,
+\begin{equation}\label{eq:lowpoints}
+ \tau b_l+c_l+4p_l\leq\tau .
+\end{equation}
+
+\emph{Points with $p_l\geq0$.} Let $l\neq i,j$ be such a point; $l=k$ is permitted. If $|b_l|<0.32+p_l$, then $r_{il}^2$ and $r_{jl}^2$ are less than $2d\cdot1.32<0.853^2$, and $l$ is a common neighbour by Proposition~\ref{prop:exposed}, which is excluded. So $|b_l|\geq0.32+p_l$, and therefore $p_l\leq0.1$. Put
+\[
+ x_l=\max(0.4778,\,|b_l|+p_l),\qquad J(x)=1.1508-0.57x .
+\]
+Then $0.4778\leq x_l\leq\mu$. In this interval $x^2+J(x)^2\leq1$, and with $|b_l|\leq x_l-p_l$ we get
+\[
+ c_l^2-(J(x_l)-p_l)^2\geq1-x_l^2-J(x_l)^2+p_l\bigl(2x_l+2J(x_l)-2-2.39\,p_l\bigr)\geq0 .
+\]
+So $|c_l|\geq J(x_l)-p_l>0.7$. In particular $c_k>0$. Now let $l\neq k$. We show
+\begin{equation}\label{eq:others}
+ c_l<0,\qquad \tau b_l+c_l<\tau b_k+c_k .
+\end{equation}
+If $b_l>0$, then $\{i,k\}$ and $\{j,l\}$ are disjoint pairs, and the sum of their chords exceeds $1.055$. Since $(r_{ik}+r_{jl})^2\leq2(r_{ik}^2+r_{jl}^2)=4d\bigl(2-(p_k+|b_k|)-(p_l+|b_l|)\bigr)$, this gives $x_k+x_l\leq0.98854$.
+
+Suppose that $c_l\geq0$. Since $J(x_k)$ and $J(x_l)$ are less than $1$, we have $p_k+p_l+c_kc_l\geq J(x_k)J(x_l)$. If $b_l\leq0$, then $b_kb_l\geq0$, and the left side of \eqref{eq:sepcap} for $k$ and $l$ is at least $J(\mu)^2>\mu$. If $b_l>0$, then $b_kb_l\geq-x_kx_l$, and the left side is at least $J(x_k)J(x_l)-x_kx_l$. With $x_k+x_l\leq0.98854$ this is at least $J(0.49427)^2-0.49427^2>\mu$. Both cases contradict \eqref{eq:sepcap}, and so $c_l<0$.
+
+Therefore $c_k-c_l\geq J(x_k)+J(x_l)-p_k-p_l$. If $b_l\leq0$, then $\tau(b_l-b_k)\leq\tau\mu<0.9$, and $c_k-c_l>1.4$. If $b_l>0$, then $\tau(b_l-b_k)\leq\tau(x_k+x_l-p_k-p_l)$, and the second inequality of \eqref{eq:others} follows from $(\tau+0.57)\cdot0.98854<2\cdot1.1508$.
+
+\emph{The vector.} First let $p_k>0$, and put $s=(\tau(1-b_k)-c_k)/p_k$. Since $-b_k\geq0.32+p_k$, $c_k\leq1$ and $p_k\leq0.1$, we have $s>4$. The function $sp+\tau b+c$ has the value $\tau$ at $y_j$ and at $y_k$ and the value $-\tau$ at $y_i$. It is less than $\tau$ at all other points: if $p_l<0$, then $sp_l<4p_l$ and \eqref{eq:lowpoints} holds, and if $p_l\geq0$, then $sp_l\leq sp_k$ and \eqref{eq:others} holds. Now let $p_k=0$, and put $\tau'=c_k/(1-b_k)>0$. The function $sp+\tau'b+c$ has the value $\tau'$ at $y_j$ and at $y_k$ and the value $-\tau'$ at $y_i$. At the other points with $p_l=0$ it is less than $\tau'$, since $b_l<1$ and $c_l<0$, and at the points with $p_l<0$ it is less than $\tau'$ if $s$ is large. In both cases the function differs from a linear function on $\R^3$ by a constant. So $\{j,k\}$ is exposed, and hence it is an edge by Section~\ref{sub:exposed}.
+\end{proof}
+
+The number $1.049$ is a little less than $\frac23(1.055+0.519)$. In Lean the proposition is \lean{common\_of\_min} in \file{R6/Pair31.lean}, the bound for two disjoint pairs is \lean{disjoint\_of\_min}, and the vector is constructed in \lean{Neighbor.expose} in \file{R6/Expose.lean}. The inequalities \eqref{eq:others} are \lean{Neighbor.Position.other} in \file{R6/Cap.lean}, and \eqref{eq:lowpoints} is \lean{Neighbor.outside} in \file{R6/Angles.lean}.
+
+\section{The energy bound for a fixed triangulation}\label{sec:face}
+
+In this section $T$ is a hull triangulation of the minimizer $Y$. We bound $E(Y)$ from below by a sum over the faces of $T$. The idea is the following. We subtract a combination $H(1-r^2/2)$ of Legendre polynomials from $1/r$ for every pair and bound the sum of the terms $H$ as before. The difference is required to be nonnegative only for the pairs that are not edges. At an edge it can have either sign, and it is divided between the two adjacent faces. The length of the pair opposite to an edge is bounded in terms of these two faces by Proposition~\ref{prop:hinge}, so the difference at this pair can be used too.
+
+\subsection{The inequality}\label{sub:onehull}
+The data consist of the following.
+\begin{enumerate}
+\item[(1)] A function $H=\sum_{\ell\leq N}h_\ell P_\ell$ with $h_\ell\geq0$ for $\ell\geq1$. Its \emph{remainder} is
+\[
+ \rho(r)=\frac1r-H\Bigl(1-\frac{r^2}2\Bigr).
+\]
+\item[(2)] Numbers $\kappa,b_1,b_2\geq0$ and $a_1,a_2$ with $5a_1\leq7b_1$ and $5a_2\leq7b_2$ such that for all $r\in[0.852,2]$
+\begin{equation}\label{eq:outer}
+ \rho(r)\geq\max\bigl(0,\ \kappa(0.980-r^2),\ a_1-b_1r^2,\ a_2-b_2r^2\bigr) .
+\end{equation}
+\item[(3)] A function $G$ with values in $[0,1]$ on $[0,0.852]$, and functions $W$ with values in $[0,1]$, $\lambda\geq0$ and $M\geq0$ on $(0.852,1.0623)$.
+\end{enumerate}
+Edges with a chord of at most $0.852$ are called \emph{short}, and the others are called \emph{long}. For $r>0.852$ put
+\[
+\begin{gathered}
+ a(r)=W(r)a_1+(1-W(r))a_2,\qquad b(r)=W(r)b_1+(1-W(r))b_2,\\
+ \beta_0(r)=4-8\lambda(r)+(4-r^2)\lambda(r)^2 .
+\end{gathered}
+\]
+The \emph{charge} of a side of length $r$ in a face with the other sides $u,v$ is
+\[
+\begin{aligned}
+ C(r;u,v)&=\kappa\,G(r)\Bigl(\frac{0.980+r^2}2-u^2-v^2\Bigr)&&\text{if }r\leq0.852,\\
+ C(r;u,v)&=\tfrac12\bigl(a(r)-b(r)\beta_0(r)\bigr)-b(r)\lambda(r)(u^2+v^2)\\
+ &\qquad-M(r)\,\frac{u^2+v^2-r^2}{uv}&&\text{if }r>0.852,
+\end{aligned}
+\]
+and the \emph{value} of a face with the sides $r,u,v$ is
+\begin{equation}\label{eq:facevalue}
+ F(r,u,v)=\tfrac12\bigl(\rho(r)+\rho(u)+\rho(v)\bigr)+C(r;u,v)+C(u;v,r)+C(v;r,u) .
+\end{equation}
+
+\begin{proposition}[One-hull inequality]\label{prop:onehull}
+For all data with the properties \textup{(1)} to \textup{(3)}
+\[
+ E(Y)\ \geq\ 465h_0-\frac{31}2\sum_{\ell\geq1}h_\ell+\sum_{\{i,j,k\}}F(r_{ij},r_{jk},r_{ik}),
+\]
+where the sum on the right is over the $58$ faces of $T$.
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{lem:harmonic} the sum of $H(t_{ij})$ over all pairs is at least $465h_0-\frac{31}2\sum_{\ell\geq1}h_\ell$. So it is enough to show that the sum of the face values is at most the sum of $\rho(r_{ij})$ over all pairs. Every edge lies in two faces, so the first part of \eqref{eq:facevalue} gives $\rho(r_{ij})$ for every edge. It remains to bound the charges by the remainders of the pairs that are not edges.
+
+Let $\{i,j\}$ be an edge with the opposite pair $\{k,l\}$, and let $R$, $R'$, $S$ be as in \eqref{eq:RS} and $r=r_{ij}$. By Proposition~\ref{prop:hinge}(a) the pair $\{k,l\}$ is not an edge and $r_{kl}>0.853$, so \eqref{eq:outer} holds for $r_{kl}$. We show that the sum $C$ of the two charges of the edge satisfies $C\leq\rho(r_{kl})$, and that the edge is eligible if $C>0$.
+
+\emph{Short edges.} Here $C=\kappa G(r)(0.980+R-S)$, and $R+R'\leq S$. So $C\leq\kappa G(r)(0.980-R')\leq\rho(r_{kl})$ if the bracket is positive, and $C\leq0$ otherwise. If $C>0$, then $S-R<0.980$, and the edge is eligible.
+
+\emph{Long edges.} Put $\beta=\beta_0(r)+\lambda S=4-8\lambda+(4-R)\lambda^2+\lambda S$ with $\lambda=\lambda(r)$. The sum of the two quotients is nonnegative by Proposition~\ref{prop:hinge}(c), so $C\leq a(r)-b(r)\beta$. By Proposition~\ref{prop:hinge}(b) we have $\beta\geq R'$. Hence
+\[
+ C\leq W(r)(a_1-b_1R')+(1-W(r))(a_2-b_2R')\leq\rho(r_{kl}) .
+\]
+Moreover $R>0.852^2>0.70$. If the edge is not eligible, then $S\geq R+1.47$. The least value of $4-(6.53-R)\lambda+(4-R)\lambda^2$ for $0.70\leq R\leq1.26$ and real $\lambda$ is greater than $1.4$. So $\beta\geq1.4$, and $C\leq0$ by the inequalities $a_1\leq1.4b_1$ and $a_2\leq1.4b_2$.
+
+By Proposition~\ref{prop:unique} every pair is opposite to at most one eligible edge. The remainders of all pairs that are not edges are nonnegative by \eqref{eq:outer}. So the sum of all charges is at most the sum of these remainders.
+\end{proof}
+
+Let $w_i$ be arbitrary real numbers, the \emph{angle weights} of the vertices. By Lemma~\ref{lem:euler} the sum of $w_i\alpha_i$ over all corners of all faces is $2\pi\sum_iw_i$. So
+\begin{equation}\label{eq:weights}
+ E(Y)\geq465h_0-\frac{31}2\sum_{\ell\geq1}h_\ell+\sum_{\{i,j,k\}}\bigl(F(r_{ij},r_{jk},r_{ik})+w_i\alpha_i+w_j\alpha_j+w_k\alpha_k\bigr)-2\pi\sum_iw_i .
+\end{equation}
+This is the form in which the bound is used. The values of a single face can be small or negative, and the angle weights balance the faces around a vertex. In the same way one may add to the value of a face a function of the length of one of its sides, if the same function is subtracted from the value of the other face at this edge. We call such functions \emph{transfers}.
+
+In the certificates $G(r)=\max(0,(r-0.747)/0.105)^2$ and $\lambda(r)=0.94+0.934(r-0.852)$. If $x$ is the position of $r$ in an interval that begins at $0.852$ and contains $[0.852,1.0623]$, measured from $0$ to $1$, then $W=(1-x)^8$, and $M$ is a combination of $(1-x)^2$, $x(1-x)$ and $x^2$ with nonnegative coefficients. The numbers $h_\ell,\kappa,a_1,b_1,a_2,b_2$ and the three coefficients of $M$ depend on the certificate. They are the solution of a linear program, rounded to rational numbers.
+
+{\sloppy In Lean the data are a term of the structure \lean{Face.Price}, the conditions (1) to (3) are \lean{Face.Price.Valid} in \file{Charge.lean}, and Proposition~\ref{prop:onehull} is \lean{Face.Price.hull\_bound} in \file{HullEnergy.lean} and \lean{oneHull} in \file{Geometry31.lean}. The bound $\beta\geq1.4$ is \lean{Face.Price.long\_floor}. The special functions are in \file{PriceForm.lean}.\par}
+
+\subsection{Interpolation}\label{sub:interpolation}
+
+The expression in the brackets of \eqref{eq:weights} is a function of the three sides of a face. We need lower bounds for it which hold for all possible sides, and for many choices of the data. The interval $[0.519,1.0623]$ is divided at nodes, and the function is evaluated at the nodes only. The formula for the charge of a side changes at the length $0.852$. This number is a node, and the cells on its two sides are treated separately. In a cell to the left the formula for short edges is used. In a cell to the right the formula for long edges is used with its limit at $0.852$; a side with exactly this length is short and belongs to the cells to the left.
+
+\begin{lemma}[Interpolation on a cell]\label{lem:cell}
+Let $f$ be a function on the box $[x_0,x_1]\times[y_0,y_1]\times[z_0,z_1]$ whose second derivatives in the three variables are at most $A,B,C$. Let $f^*$ be the function which is affine in each variable and agrees with $f$ at the eight corners. Then
+\[f\ \ge\ f^*-A\,\frac{(x-x_0)(x_1-x)}2-B\,\frac{(y-y_0)(y_1-y)}2-C\,\frac{(z-z_0)(z_1-z)}2 .\]
+\end{lemma}
+\begin{proof}
+In one variable the function $f-\frac A2x^2$ is concave, so it lies above its chord. This gives the claim for one variable. For three variables apply it to one variable after the other; the interpolation in one variable forms averages, so the bounds for the other variables are preserved.
+\end{proof}
+
+So $f$ is at least the smallest of its eight values at the corners minus $\frac18(A(x_1-x_0)^2+B(y_1-y_0)^2+C(z_1-z_0)^2)$ for nonnegative $A,B,C$. The upper bounds of the second derivatives are computed for each cell. For the angles they follow from the formulas for the derivatives of \eqref{eq:angle}. Some cells contain no triangle that can occur. The supporting plane of a face has a height greater than $0.845$, so \eqref{eq:height} holds for its sides with $h=0.845$, and one of its sides is less than $0.850$. Cells in which one of these conditions fails are omitted.
+
+{\sloppy In Lean the lemma is used in the form \lean{Face.curved3} in \file{FaceCell.lean} and \lean{Face.Branch.cell\_lower} in \file{CellLower.lean}.\par}
+
+\subsection{Adjacent vertices of degree four}\label{sub:fours}
+The first application of the energy bound concerns the triangulation itself.
+
+\begin{proposition}[Adjacent vertices of degree four]\label{prop:fours}
+Two vertices of degree $4$ are not joined by an edge of $T$.
+\end{proposition}
+\begin{proof}
+Suppose that $\{i,j\}$ is an edge and that $i$ and $j$ have degree $4$. Let $\{i,j,k\}$ and $\{i,j,l\}$ be the faces at this edge, let $u$ be the fourth neighbour of $i$ and $v$ the fourth neighbour of $j$. The faces at $i$ are $\{i,j,k\}$, $\{i,k,u\}$, $\{i,u,l\}$, $\{i,l,j\}$, and those at $j$ are $\{i,j,k\}$, $\{j,k,v\}$, $\{j,v,l\}$, $\{i,l,j\}$. If $u=v$, then $\{i,j,u\}$ is a face by Proposition~\ref{prop:cycle}, which is not so. The pair $\{k,l\}$ is not an edge by Proposition~\ref{prop:hinge}(a). If $\{u,v\}$ were an edge, then $\{u,v,k\}$ and $\{u,v,l\}$ would be faces. Then the eight faces mentioned so far would contain both faces at each of their edges, and $T$ would have only eight faces. So the six faces at $i$ and $j$ form a quadrilateral with the sides $\{u,k\}$, $\{k,v\}$, $\{v,l\}$, $\{l,u\}$, and four different faces are adjacent to these sides from outside. There are $48$ further faces.
+
+We use a simpler form of the energy bound, with one set of data. The constant coefficient $h_0$ is $0$, and there are no charges. Each of the $378$ pairs that are not edges contributes its remainder, and the certificate shows
+\[
+ \rho(r)\geq g:=0.865077746561\qquad(0.853<r\leq2).
+\]
+The remainder of an edge is divided equally between the two adjacent faces. In both faces a term $W\cos\beta$ is subtracted, where $\beta$ is the angle opposite to the edge in the plane triangle and $W\geq0$ depends on the edge and its length, but not on the face. By Proposition~\ref{prop:hinge}(c) the sum of the two cosines is nonnegative, so the bound does not become larger. The angle weight is $q$ at all vertices except $i$ and $j$, and $q-\nu$ at $i$ and $j$. There are transfers for the sides of the six faces at $i$ and $j$. So the value of a face consists of the halves of three remainders, the terms with $W$, the angles with their weights and the transfers. The certificate contains four numbers $L_0,L_1,L_2,L_3$. They are lower bounds for the values of the two faces at the edge $\{i,j\}$, of the four other faces at $i$ or $j$, of the $48$ further faces, and of the four adjacent faces. The four bounds are proved on a division of the range of the sides. Finally
+\[
+ 378\,g-\frac{31}2\sum_{\ell\geq1}h_\ell+2L_0+4L_1+48L_2+4L_3-2\pi(31q-2\nu)>U .
+\]
+So $E(Y)>U$, a contradiction.
+\end{proof}
+
+{\sloppy In Lean the first part of the proof is \lean{CaseGeometry.Faceted.ring\_of\_four} in \file{FourRing.lean}, and the proposition is \lean{CaseGeometry.Faceted.independent\_four} in \file{FourPatch.lean}. The bound for the pairs that are not edges is \lean{Quad.non} in \file{QuadNonedge.lean}, the energy bound is \lean{test2\_31} in \file{Test2.lean}, and the last inequality is \lean{Quad.sufficient} in \file{QuadConclude.lean}.\par}
+
+\section{Degrees, classes and prices}\label{sec:classes}
+
+In this section the numbers in the energy bound depend only on the degrees of the vertices near a face. Then finitely many inequalities treat all triangulations at once. By Lemma~\ref{lem:euler} the degrees have the sum $174$, by Proposition~\ref{prop:three} they are at least $4$, and by Proposition~\ref{prop:fours} vertices of degree $4$ are not adjacent.
+
+\subsection{Certificates for colourings}\label{sub:colours}
+
+Let every vertex $i$ have a \emph{colour} $c_i\in\{0,1,2,3,4\}$. In most cases the colour is a function of the degree, for example $c_i=d_i-4$ if all degrees are at most $8$. In one case a single vertex is distinguished and has a colour of its own. The \emph{word} of a vertex is the cyclic sequence of the colours of its neighbours, regarded up to rotation and reversal.
+
+A \emph{certificate} consists of data for the one-hull inequality with $B_0:=465h_0-\frac{31}2\sum_{\ell\geq1}h_\ell$, a number $\varphi$, and of the following tables. A vertex has a \emph{label} that depends on its colour and its word, and the label determines its angle weight $w_i$. The transfers at an edge depend on the colours of the two ends and of the two opposite vertices. For every corner of a face there is a \emph{corner number} $K$. It may depend on the labels of the three corners of the face, on the colours of these corners and of the three vertices opposite to the sides, and on the lengths of the sides. Finally there are numbers $s_{ij}=-s_{ji}$ for the ordered pairs of adjacent vertices, which depend on the same colours as the transfers and on the length $r_{ij}$. We call them \emph{spoke transfers}.
+
+\begin{lemma}\label{lem:colours}
+Suppose that a certificate satisfies the following two conditions.
+\begin{enumerate}
+\item[(a)] \emph{Faces.} For every face with the corners $i,j,k$ and for all lengths of its sides
+\[
+ K_i+K_j+K_k\leq F+w_i\alpha_i+w_j\alpha_j+w_k\alpha_k+\varphi+\text{the transfers of the face}.
+\]
+\item[(b)] \emph{Stars.} There is a function $g$ of the colour, the word and the degree of a vertex such that for every vertex $i$, for all labels of its neighbours and for all lengths of the sides of the faces at $i$ for which the angles at $i$ have the sum $2\pi$, the sum of the corner numbers at $i$ and of the numbers $s_{ij}$ for the neighbours $j$ of $i$ is at least $2\pi w_i+g_i$.
+\end{enumerate}
+Then $E(Y)\geq B_0-58\varphi+\sum_ig_i$.
+\end{lemma}
+\begin{proof}
+Add the inequalities (a) for the $58$ faces. The transfers cancel. The spoke transfers have the sum zero, so we may add all of them on the left. Then the sum on the left is sorted by vertices and is at least $\sum_i(2\pi w_i+g_i)$ by (b). Now use \eqref{eq:weights}.
+\end{proof}
+
+So a certificate with $B_0-58\varphi+\sum_ig_i\geq U$ excludes all triangulations with the colours in question. The condition (a) has to be proved for every pattern of colours and labels that can occur and for all sides. This is done on a division of the range of the sides as in Section~\ref{sub:interpolation}. For the condition (b) the kernel goes through all words. The numbers $\pi$ and $\alpha_i$ enter only through bounds on one side.
+
+In the certificates for the classes below the corner numbers are formed as follows. A first part $K^0$ depends only on the label and the colours. The \emph{residual} of a face is the difference of the right side and the left side of (a) for these numbers $K^0$. It is divided among the three corners in fixed nonnegative proportions, and each corner receives its share in addition to $K^0$. So (a) holds with equality. The range of the sides is divided into parts, and the number $s_{ij}$ depends on the colours and on the part that contains $r_{ij}$. For (b) one goes once around the vertex $i$. To the share of the residual at each corner a term $z(\alpha_i-2\pi/d_i)$ is added, with the same factor $z$ for all corners at $i$. Since the angles at $i$ have the sum $2\pi$, the sum of these terms is zero. The certificate contains lower bounds for the residual plus a multiple of $\alpha_i-2\pi/d_i$, which depend on the parts in which the two sides at $i$ lie, and the kernel takes the least sum over all choices of these parts for the edges at $i$. The factor $z$ may depend on the parts in which the edges at $i$ lie.
+
+\subsection{Large degrees}
+
+\begin{proposition}[Degrees at most eight]\label{prop:deg}
+All degrees of $T$ are at most $8$, and at most one vertex has degree $8$.
+\end{proposition}
+\begin{proof}
+\emph{Degree nine or more.} Suppose that some vertex $z$ has degree at least $9$. Give $z$ the colour $4$ and every other vertex the colour $\min(d_i-4,3)$. For the degrees $4$, $5$ and $6$ the condition (b) is checked for all words. The degrees at least $7$ are not bounded, and there the certificate uses that every corner number of such a vertex is at least a fixed number, whatever the colours of the neighbours are. With one check for each of the two colours $3$ and $4$ this gives
+\begin{equation}\label{eq:line}
+ g_i\geq b+m\,d_i+k\,\delta_i,\qquad\delta_i=\begin{cases}1&\text{if }i=z,\\0&\text{otherwise,}\end{cases}
+\end{equation}
+for all degrees, with stored numbers $b,m$ and $k\geq0$. The sum of the right sides is $31b+174m+k$, and the certificate shows $B_0-58\varphi+31b+174m+k\geq U$. This contradicts $E(Y)<U$.
+
+\emph{Two or more vertices of degree eight.} Now all degrees are at most $8$, and $c_i=d_i-4$. There are two certificates, one for exactly two vertices of degree $8$ and one for at least three of them. They have the form \eqref{eq:line} with $\delta_i=1$ for the vertices of degree $8$, and the last inequality has the term $2k$ or $3k$ in place of $k$. In both cases $E(Y)\geq U$, a contradiction.
+\end{proof}
+
+{\sloppy In Lean the certificates of this subsection are the structures \lean{Rims.Nine} and \lean{Rims.Many} in \file{R6/Degrees.lean}, where the condition (a) is \lean{Rims.Plane.Continuous} in \file{R6/Cost.lean}. The corner numbers there do not depend on the lengths of the sides. They contain a further part $Z$, whose sum over the three corners of every face is at most $0$ (\lean{Rims.Plane.sectors} in the same file). The two statements of the proposition are \lean{degree31} in \file{R6/P11.lean} and \lean{eights31} in \file{R6/P12.lean}.\par}
+
+\subsection{The classes}\label{sub:classes}
+
+By Proposition~\ref{prop:deg} only the degrees $4,\dots,8$ occur, and $n_8\leq1$. The numbers of vertices and the sum of the degrees give
+\[
+ n_4+n_5+n_6+n_7+n_8=31,\qquad 4n_4+5n_5+6n_6+7n_7+8n_8=174,
+\]
+and this is \eqref{eq:euler}. Since $n_5,n_6\geq0$, there are $134$ possible pairs $(n_4,n_7)$ with $n_8=0$ and $128$ with $n_8=1$, together $262$ classes.
+
+For each of these classes there is a certificate with the colours $c_i=d_i-4$ and with $g_i=\gamma_{d_i}+V(P_i)$, where the numbers $\gamma_4,\dots,\gamma_8$ depend only on the degree and the \emph{price} $V(P_i)\geq0$ depends on the word $P_i$ of the vertex. Only words that can occur in the class are considered. In a class the sum of the numbers $\gamma_{d_i}$ is constant. So Lemma~\ref{lem:colours} gives
+\begin{equation}\label{eq:budget}
+ \sum_iV(P_i)\leq B:=U-B_0+58\varphi-\sum_{h=4}^8n_h\gamma_h .
+\end{equation}
+If $B<0$, this is a contradiction, and no hull triangulation of a minimizer belongs to the class. Otherwise $B$ is the \emph{budget} for the prices. The price of a word is zero or small if it fits well into a triangulation of low energy, and it is large if a vertex with this word costs much energy. So a minimizer cannot have many expensive vertices.
+
+\begin{proposition}[The classes]\label{prop:classes}
+Let $T$ be a hull triangulation of a minimizer. Then its class is one of the $71$ classes in Table~\ref{tab:classes}. For all of them except $(n_4,n_7,n_8)=(0,0,0)$, $(1,0,0)$, $(0,1,0)$ and $(1,1,0)$ there are three price functions $V^{(1)},V^{(2)},V^{(3)}\geq0$ of the words with
+\begin{equation}\label{eq:prices}
+ \sum_iV^{(m)}(P_i)\leq B^{(m)}\qquad(m=1,2,3)
+\end{equation}
+and stored budgets $B^{(m)}>0$.
+\end{proposition}
+\begin{proof}
+The certificates of $191$ classes have a negative budget. The prices of the other classes come from the certificates of the $262$ classes and from $126$ further certificates of the same kind. All together there are $388$ certificates. In nine of the $67$ classes the third price function does not come from them, but from the table for the values of the faces in Section~\ref{sub:stop}. There the number $V$ takes the place of $U$ in the budget.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}cl@{\qquad\qquad}cl@{\qquad\qquad}cl@{}}
+\toprule
+$n_7$&$n_4$ for $n_8=0$&$n_7$&$n_4$ for $n_8=0$&$n_7$&$n_4$ for $n_8=1$\\
+\midrule
+$0$&$0,\dots,6$&$4$&$0,\dots,5$&$0$&$0,\dots,6$\\
+$1$&$0,\dots,6$&$5$&$0,\dots,5$&$1$&$0,\dots,5$\\
+$2$&$0,\dots,6$&$6$&$0,\dots,4$&$2$&$0,\dots,5$\\
+$3$&$0,\dots,6$&$7$&$0,1$&$3$&$0,\dots,4$\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The $47$ classes without a vertex of degree $8$ and the $24$ classes with one such vertex that are not excluded by a certificate.}\label{tab:classes}
+\end{table}
+
+{\sloppy In Lean the list of the $71$ classes is \lean{Census.live}, and its length is \lean{Census.live\_count}. The theorem \lean{Census.classify} in \file{Exclusions15.lean} says that the class of a hull triangulation of a minimizer belongs to the list, if the certificates with a negative budget are valid. The certificates are checked in the files of the folder \file{Certificates} with the theorems \lean{G16.Bridge.negative31} and \lean{G16.Bridge.positive31} in \file{Rates31.lean}. The range of the sides is divided into at most $48$ parts there. The three price functions of the $67$ classes are collected in the files of the folder \file{Certificates/Pilot} whose names begin with \file{G2Take}, and those from the table are obtained with \lean{Slip.Folded.limit} in \file{Cash.lean}.\par}
+
+\section{The search through the triangulations}\label{sec:search}
+
+For each of the $71$ classes we now list the triangulations of the sphere with the given numbers of degrees, as far as they respect the bounds for the energy. The list is produced by a search that builds a triangulation face by face. Lean does not have to find a good order for this search. The files contain the decisions of a search that was carried out before, and the kernel checks that no possibility has been left out.
+
+\subsection{Partial triangulations}\label{sub:partial}
+
+Let $T$ be a triangulation of the sphere with $31$ vertices. A \emph{dart} is an ordered pair $(u,v)$ of adjacent vertices. The face on the left of the dart $(u,v)$ has a third vertex, which we denote by $\nu(u,v)$. The map $\nu$ determines $T$.
+
+A \emph{partial triangulation} is a set of faces of $T$ which is connected through common edges. Let $\mathcal K$ be the set of the darts of these faces. The boundary of the known part consists of closed routes of darts $(u,v)\notin\mathcal K$ with $(v,u)\in\mathcal K$. We call them \emph{holes}.
+
+\begin{lemma}\label{lem:hole}
+Let $L$ be a hole of a partial triangulation, $(a,b)$ a dart of $L$ and $c=\nu(a,b)$.
+\begin{enumerate}
+\item[(i)] If $c$ is a vertex of a known face, then $c$ lies on the same hole $L$.
+\item[(ii)] If $\{b,c\}$ is an edge of a known face, then $(b,c)$ is a dart of $L$. The same holds for $\{c,a\}$ and $(c,a)$.
+\item[(iii)] If there is at least one known face and no hole, then all faces of $T$ are known.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For a dart $(u,v)$ let $\omega(u,v)$ be the number of passages of $L$ through $(u,v)$ minus the number of passages through $(v,u)$. The function $\omega$ is antisymmetric, and its sum over the darts that leave a given vertex is zero, because $L$ is closed. The antisymmetric functions with this property form a space of dimension $87-30=57$. Every function $p$ on the $58$ faces gives such a function, namely the difference of the values of $p$ on the two sides of an edge. It vanishes only for constant $p$, so these differences also form a space of dimension $57$. Hence there is a function $p$ on the faces with $\omega(u,v)=p(u,v)-p(v,u)$, where $p(u,v)$ is the value on the face to the left of $(u,v)$.
+
+The function $p$ does not change across an edge that is not on $L$. In particular it is constant on the known faces, since they are connected through edges with two known sides. On the face to the left of $(a,b)$ it has a different value. If $c$ does not lie on $L$, then $p$ is constant on all faces at $c$. One of them is the face of $(a,b)$ and another one is known, a contradiction. This proves (i). In (ii) the dart $(b,c)$ belongs to the face of $(a,b)$, and $(c,b)$ belongs to a known face. So $p$ changes across this edge, which therefore lies on $L$. In (iii) the set $\mathcal K$ contains with each dart its reverse and the other darts of its face. So it contains all darts at a vertex if it contains one of them, and the graph of $T$ is connected.
+\end{proof}
+
+By the lemma there are only the following possibilities for the unknown face at a dart $(a,b)$ of a hole $(a,b,m_1,\dots,m_r)$.
+\begin{enumerate}
+\item[(1)] The third vertex is new. Then it is inserted into the hole between $a$ and $b$.
+\item[(2)] The third vertex is $m_1$, and the edge $\{b,m_1\}$ of the hole is the second side. Then $b$ leaves the hole.
+\item[(3)] The third vertex is $m_r$, and the edge $\{m_r,a\}$ is the third side. Then $a$ leaves the hole. If the hole is a triangle, it is filled.
+\item[(4)] The third vertex is some $m_i$ and the new sides are new edges. Then the hole splits into two holes.
+\end{enumerate}
+
+\subsection{Two reasons to stop}\label{sub:stop}
+
+A partial triangulation is given up if one of two sums is too large.
+
+\emph{Prices of the vertices.} If all faces at a vertex and all degrees of its neighbours are known, then its prices $V^{(1)},V^{(2)},V^{(3)}$ in \eqref{eq:prices} are known. If the degrees of some neighbours are still open, the smallest price over all possibilities is taken. The prices are not negative. So if the sum of the prices of the vertices considered so far exceeds one of the budgets, then the partial triangulation does not belong to a hull triangulation of a minimizer.
+
+\emph{Values of the faces.} There is one more certificate for the energy bound \eqref{eq:weights}, which is common to all classes. Every vertex has one of six labels, which determine its angle weight, and the transfers at an edge depend on the labels of its two ends and of the two opposite vertices. For all choices of labels near a face the certificate contains a lower bound for the bracket in \eqref{eq:weights}, together with the transfers, that holds for all possible sides of the face. In a partial triangulation the known faces are given their bounds from the table. No transfer is used at an edge of a hole. Let $D_f$ be the bound for the face $f$ with a $58$th part of $B_0-V$ added, where $B_0=465h_0-\frac{31}2\sum_{\ell\geq1}h_\ell$, and let $w_i$ be the angle weight of the vertex $i$. Every label has a further number, which we denote by $b_i$ for the label of the vertex $i$. These numbers are chosen such that $D_f\geq b_i+b_j+b_k$ for every face $f=\{i,j,k\}$ without transfers. Since $i$ belongs to $d_i$ faces, \eqref{eq:weights} gives
+\begin{equation}\label{eq:known}
+ E(Y)-V\ \geq\ \sum_i\bigl(d_ib_i-2\pi w_i\bigr)+\sum_{f=\{i,j,k\}\text{ known}}\bigl(D_f-b_i-b_j-b_k\bigr) .
+\end{equation}
+The faces that are not yet known have been omitted, since their terms are nonnegative. At a vertex whose degree is not known the label is chosen by a rule, and the terms that are still open are replaced by their least possible values. If the right side is positive, then $E(Y)>V$, and the partial triangulation is given up.
+
+\subsection{The first star and the mirror image}\label{sub:roots}
+
+The search begins with the star of a vertex, that is, with the vertex, its $h$ neighbours and the $h$ faces between them. We take $h=8$ if there is a vertex of degree $8$, otherwise $h=7$ if $n_7>0$, otherwise $h=4$ if $n_4>0$, and $h=5$ in the class $(0,0,0)$. The \emph{starting words} are the words of length $h$, up to rotation and reversal, for which the star does not contain more vertices of any degree than the class.
+
+A word and its reversal are regarded as equal, but a star with the reversed word is the mirror image of the original star. This is where the mirror image of $T$ enters. The triangulation $T$ contains a vertex of degree $h$. Either its word, read in the positive direction from a suitable neighbour, is a starting word, or this holds for the word read in the negative direction. In the second case the mirror image $\overline T$ of $T$ has the starting word in the positive direction. The triangulation $\overline T$ belongs to the same class and has the same prices and the same values of its faces. Hence we obtain that \emph{$T$ or its mirror image} is found by the search. All later arguments are invariant under reflection.
+
+If there are several vertices of degree $h$, one of them can be chosen in such a way that the prices near it count more. Let $b=n_h$. For a vertex $v$ let $k(v)$ be the number of its neighbours of degree $h$, and let $V(v)\geq0$ be its price. For a vertex $v_0$ of degree $h$ define the weighted prices
+\begin{equation}\label{eq:weighted}
+ V_{v_0}(v)=
+ \begin{cases}
+ b\,V(v)&\text{if }v=v_0,\\
+ b\,V(v)/k(v)&\text{if }d_v\neq h\text{ and }v\text{ is a neighbour of }v_0,\\
+ V(v)&\text{if }d_v\neq h\text{ and }k(v)=0,\\
+ 0&\text{otherwise.}
+ \end{cases}
+\end{equation}
+
+\begin{lemma}\label{lem:pick}
+There is a vertex $v_0$ of degree $h$ with $\sum_vV_{v_0}(v)\leq\sum_vV(v)$.
+\end{lemma}
+
+\begin{proof}
+Add the left side over all $b$ vertices $v_0$ of degree $h$. A vertex $v$ of degree $h$ contributes $b\,V(v)$, from $v_0=v$. If $d_v\neq h$ and $k(v)>0$, then $v$ is a neighbour of exactly $k(v)$ of the vertices $v_0$, and it contributes $k(v)\cdot b\,V(v)/k(v)=b\,V(v)$. If $d_v\neq h$ and $k(v)=0$, it contributes $V(v)$ for each of the $b$ vertices $v_0$. So the total is $b\sum_vV(v)$, and one of the $b$ summands is at most the average.
+\end{proof}
+
+We start the search at the star of the vertex $v_0$ of the lemma for the price function $V^{(1)}$. So there are four sums of prices, the three sums of \eqref{eq:prices} and the weighted sum of $V^{(1)}$, and the partial triangulation is given up as soon as one of them exceeds its budget. In the weighted sum the price of $v_0$ is multiplied by $b$ and the price of a neighbour $v$ of $v_0$ with another degree by $b/k(v)$, while the neighbours of degree $h$ do not count. The search begins in the neighbourhood of $v_0$, where these factors are often large. So many expensive partial triangulations are given up earlier.
+
+\subsection{The steps of the search}\label{sub:steps}
+
+The search keeps a finite list of partial triangulations, each with its holes, the degrees that are already fixed and the sums of Section~\ref{sub:stop}. In one step it replaces a partial triangulation in one of the following ways.
+\begin{enumerate}
+\item[(a)] A dart of a hole is chosen, and all possibilities (1) to (4) for the face at this dart are formed. Those are omitted in which an edge appears twice or a vertex has more neighbours than its degree permits, in which two vertices of degree $4$ are joined, or in which there are more than $31$ vertices or too many vertices of one degree.
+\item[(b)] A vertex without a fixed degree is chosen, and all its possible degrees are formed.
+\item[(c)] The partial triangulation is given up because of one of the sums in Section~\ref{sub:stop}.
+\item[(d)] A complete triangulation is compared with a stored list.
+\end{enumerate}
+For the triangulation $T$ of the minimizer we fix the vertex $v_0$ of Lemma~\ref{lem:pick} and one of the two orientations in which its star has a starting word. Let $T'$ be $T$ or $\overline T$ with this orientation. Each step preserves the following property: if neither $T$ nor $\overline T$ is in the stored list, then some partial triangulation of the current list is a part of $T'$ that contains the star of $v_0$ as its first star, and the degrees that are fixed in it are the degrees in $T'$. For (a) this is Lemma~\ref{lem:hole}, and for (b) and (c) it follows from what was said above. So if the list is empty at the end, every hull triangulation of a minimizer in the class is in the stored list, up to relabelling and reflection. It does not matter how the darts and vertices in the steps were chosen. An unfortunate choice makes the search longer, but cannot make it wrong.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}cccrrrrr@{}}
+\toprule
+$n_8$&$n_7$&$h$&words&excluded&steps&given up&left\\
+\midrule
+$0$&$0$&$4$, $5$&36&52&5\,436\,221&237\,010&2\,078\\
+$0$&$1$&$7$&461&278&16\,969\,972&1\,157\,532&11\,667\\
+$0$&$2$&$7$&1\,669&921&136\,871\,061&13\,807\,235&23\,388\\
+$0$&$3$&$7$&2\,497&2\,374&296\,809\,172&35\,066\,985&10\,317\\
+$0$&$4$&$7$&1\,558&3\,443&243\,494\,771&33\,057\,393&700\\
+$0$&$5$&$7$&837&4\,570&99\,498\,109&15\,065\,320&6\\
+$0$&$6$&$7$&403&3\,808&17\,936\,024&3\,195\,142&0\\
+$0$&$7$&$7$&46&722&872\,574&120\,738&0\\
+\midrule
+$1$&$0$&$8$&1\,068&779&8\,078\,070&710\,435&632\\
+$1$&$1$&$8$&3\,891&1\,907&31\,003\,799&3\,101\,239&360\\
+$1$&$2$&$8$&8\,040&3\,287&29\,395\,375&2\,566\,186&5\\
+$1$&$3$&$8$&6\,947&4\,373&3\,962\,721&230\,412&0\\
+\midrule
+\multicolumn{3}{@{}l}{all classes}&27\,453&26\,514&890\,327\,869&108\,315\,627&49\,153\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The searches, with the classes of Table~\ref{tab:classes} collected in rows with equal $n_7$ and $n_8$. The columns contain the degree $h$ of the first vertex, the number of starting words from which the search begins, the number of starting words that are excluded at once, the number of steps, the number of partial triangulations that are given up because of a sum, and the number of triangulations that are left. The numbers are taken from the record of the build. They are not used in the proof.}\label{tab:search}
+\end{table}
+
+\begin{proposition}[The list of triangulations]\label{prop:search}
+Let $T$ be a hull triangulation of a minimizer. Then $T$ or its mirror image is, up to relabelling, one of $49\,153$ stored triangulations.
+\end{proposition}
+
+\begin{proof}
+By Proposition~\ref{prop:classes} the class of $T$ is one of $71$, and its prices satisfy \eqref{eq:prices}. In the four classes without prices only the values of the faces are used. The star of the vertex $v_0$ of Lemma~\ref{lem:pick} has a starting word, for $T$ or for its mirror image. If this word is excluded at once, then one of the sums at the star itself exceeds its budget. Otherwise the search from this word ends with the empty list, and the proposition follows from Section~\ref{sub:steps}. Only $30$ of the $71$ classes contain triangulations that are left.
+\end{proof}
+
+A partial triangulation is stored as one natural number. The kernel evaluates a function that reads the decisions one after another and forms the partial triangulations with shifts, additions and logical operations. Many branches of the search are treated by the same operation at once, and equal faces and stars are looked up in tables. The search is divided into pieces, whose results are combined by theorems. This is why the kernel can carry out $890$ million steps.
+
+{\sloppy In Lean the three parts of Lemma~\ref{lem:hole} are \lean{Search.Surface.same\_hole}, \lean{Search.Surface.same\_side} and \lean{Search.Surface.all\_covered} in \file{GeoTopo.lean}. The degree $h$ of the first vertex is \lean{Search.Surface.center}, the completeness of the starting words is \lean{Search.Surface.rootCoverage} in \file{GeoRoot.lean}, and Lemma~\ref{lem:pick} is \lean{Search.Surface.pickSeed} in \file{GeoSelect.lean}. The table of the values of the faces is \lean{G16.ProdA.delivered} in \file{FinalA.lean}. The statement for one class is \lean{Solve.classify} in \file{Pilot/Surface.lean}, and \lean{Solve.Prepaid.released} in \file{Pilot/AllPaid.lean} gives it for all $71$ classes, if their prices are correct. The theorem \lean{Solve.Prepaid.finalSearch} in the same file contains the further steps up to Theorem~\ref{thm:main}, with the statements on the prices and on the boxes as hypotheses. The theorem \lean{Solve.Sealed71.component} in \file{Pilot/G2Done71.lean} says that Theorem~\ref{thm:main} follows from the statement of Section~\ref{sec:boxes} on the last $835$ triangulations.\par}
+
+\section{Single triangulations}\label{sec:labels}
+
+Now $T$ is one of the $49\,153$ triangulations. We use the energy bound \eqref{eq:weights} again. For the numbers $h_\ell$, $\kappa$ and so on there are only two choices, but the angle weights and the transfers are chosen for the single triangulation.
+
+\subsection{Labels}\label{sub:labels}
+
+There are two tables of the following kind. A table contains data for the one-hull inequality, at most eight \emph{labels} for the vertices, each with an angle weight, and four functions of the length of a side, which are used as transfers with both signs. Together with the transfer zero these are nine transfers. For every choice of labels at the three corners and of transfers at the three sides of a face the table contains one number. It is a lower bound for the bracket in \eqref{eq:weights} together with the transfers that holds for all possible sides, where every angle $\alpha_i$ is replaced by $\alpha_i-1.12$. The proof of these bounds follows Section~\ref{sub:interpolation}. The interval $[0.519,1.0623]$ is divided into $15$ parts, and the $15^3$ triples of parts are treated one after the other.
+
+A certificate for a triangulation $T$ assigns a label to every vertex and a transfer to every edge, which is used with opposite signs in the two adjacent faces. For every face we add $1.12\,(w_i+w_j+w_k)$ to the number from the table. The bound for the energy is then the sum of the numbers obtained in this way for the $58$ faces, minus $2\pi\sum_iw_i$ and plus the constant of \eqref{eq:weights}. If it exceeds $U$, then $T$ is not a hull triangulation of a minimizer.
+
+\subsection{Mixtures of labels}\label{sub:mixtures}
+
+For some triangulations the certificate mixes several choices of labels. All choices use the same data $h_\ell,\kappa,\dots$, so the inequality for a face may be averaged. For every face a certificate contains a probability distribution on the choices of labels and transfers at this face. The distributions of different faces are independent of each other; they need not come from a distribution of choices for the whole triangulation. It is enough that the average angle weight of a vertex does not depend on the face and that the average transfers in the two faces at an edge cancel. If this holds only approximately, then a common target weight is stored for every vertex and a common target transfer for every edge, and the differences are paid. For the angles we use $|\alpha-1.12|\leq3$, and for the transfers the bounds of their absolute values.
+
+\begin{proposition}[Single triangulations]\label{prop:labels}
+Let $T$ be a hull triangulation of a minimizer. Then $T$ or its mirror image is, up to relabelling, one of $835$ stored triangulations.
+\end{proposition}
+\begin{proof}
+By Proposition~\ref{prop:search} it is one of $49\,153$ triangulations. For $45\,132$ of them there is a certificate with one label for each vertex and the first table. For $3184$ others there is a certificate with the second table, with single labels or with mixtures. For two more there is again a certificate with the first table. In all these cases $E(Y)>U$. The remaining $835$ triangulations form the list of the proposition.
+\end{proof}
+
+{\sloppy In Lean the two tables are the statements \lean{Labels.TableOK} for \lean{Labels.edge1} and \lean{Labels.nearA}, which are proved in \lean{G16.ProdB.delivered} and \lean{G16.ProdC.delivered}. That a triangulation is excluded is the statement \lean{Labels.Deletes}. It is proved by \lean{Labels.Plain.deletes} for single labels and by \lean{Labels.Mix.deletes} and \lean{Labels.Mix.priced\_deletes} for mixtures, where the inequality for the average is \lean{Labels.law\_bound}. The $45\,132$ certificates are collected in \file{MasterIndex.lean}. The theorem \lean{Exit6.inRoute} in \file{PublicShelf.lean} says that every triangulation of the search belongs to one of the groups. In the same file \lean{Labels.Shelf.routed} and \lean{Labels.Shelf.charges} give the certificates for all groups except the last one, and \lean{Exit6.end\_order} in \file{End835.lean} identifies the last group with the triangulations of the next section.\par}
+
+\section{The last triangulations and the boxes}\label{sec:boxes}
+
+The $835$ remaining triangulations include $T^*$ and triangulations that arise from $T^*$ by exchanging one or two edges for the opposite pairs. For these the bound \eqref{eq:weights} is too weak. We now use different polynomials for different pairs of points, and we divide the ranges of the chords.
+
+\subsection{Boxes}\label{sub:boxes}
+
+Let $T$ be one of the $835$ triangulations. A \emph{box} is a choice of an interval in $[0.519,1.0623]$ for each of the $87$ edges of $T$. A configuration with the hull triangulation $T$ lies in the box if the chords of all edges lie in these intervals. The first box has the full interval for every edge. In one step the interval of one edge is divided into two closed intervals. A configuration in the old box lies in one of the two new boxes. At the end there is a certificate for every small box, possibly after an automorphism of $T$. For $807$ triangulations there is only one box, and $28$ triangulations have several. The largest numbers are $983$, $438$, $250$, $114$ and $78$. The triangulation with $438$ boxes is $T^*$, and the others in this list differ from it by one or two exchanged edges. There are $2903$ boxes in all.
+
+\subsection{The bound for a box}\label{sub:boxbound}
+
+Let $C=(C_{ij})$ be a stored symmetric matrix of integers, and let
+\begin{equation}\label{eq:ghat}
+ \widehat{\mathcal G}(Y)=\sum_{i<j}\bigl(t_{ij}-10^{-11}C_{ij}\bigr)^2 .
+\end{equation}
+If the number $\mu$ in the following lemma is $0$, the matrix $C$ does not matter. In the $80$ boxes for which the comparison is needed, $C$ contains the numbers of Proposition~\ref{prop:ref} in a suitable numbering, and $\widehat{\mathcal G}(Y)$ is nearly the number $\mathcal G(\Xs,Y)$ of the comparison.
+
+\begin{lemma}[Energy bound for a box]\label{lem:box}
+The certificate of a box contains numbers $\mu,T'\geq0$ and shows for every minimizer $Y$ with the hull triangulation $T$ in the box
+\begin{equation}\label{eq:box-bound}
+ E(Y)>V-\mu\bigl(T'-\widehat{\mathcal G}(Y)\bigr) .
+\end{equation}
+\end{lemma}
+\begin{proof}
+\emph{The harmonic part.} The certificate contains symmetric matrices $M^{(\ell)}$ of order $31$ for $1\leq\ell\leq24$. Their entries are rounded. For every $\ell$ there is a matrix $\Gamma$ with
+\[
+ \bigl|M^{(\ell)}_{ij}-(\Gamma\Gamma^{\mathsf T})_{ij}\bigr|\leq\frac{\varepsilon_\ell}{31}\quad\text{for all }i,j,\qquad
+ \varepsilon_\ell=\begin{cases}10^{-11}&\text{if }\ell\leq7,\\0&\text{if }\ell\geq8.\end{cases}
+\]
+So $M^{(\ell)}+\varepsilon_\ell I$ is positive semidefinite, though $M^{(\ell)}$ itself need not be. By the addition theorem $\sum_{i,j}M^{(\ell)}_{ij}P_\ell(t_{ij})\geq-31\,\varepsilon_\ell$, and $P_\ell(1)=1$. Since $7\cdot31=217$, we get
+\begin{equation}\label{eq:psi}
+\begin{aligned}
+ E(Y)&\geq\sum_{i<j}\psi_{ij}(r_{ij})-\sum_\ell\tr M^{(\ell)}-217\cdot10^{-11},\\
+ \psi_{ij}(r)&=\frac1r-2\sum_\ell M^{(\ell)}_{ij}P_\ell\Bigl(1-\frac{r^2}2\Bigr) .
+\end{aligned}
+\end{equation}
+The matrices can have entries of either sign. So this bound is more flexible than the one in Section~\ref{sec:face}, where all entries of $M^{(\ell)}$ are equal.
+
+\emph{The term with $\mu$.} The number $\widehat{\mathcal G}(Y)$ is a sum over the pairs of polynomials of degree two in $t_{ij}$, and $t^2=\frac13(1+2P_2(t))$. So $\mu(\widehat{\mathcal G}(Y)-T')$ can be subtracted from the right side of \eqref{eq:psi} by changing the coefficients of $P_1$ and $P_2$ in $\psi_{ij}$ and a constant. The new coefficients are rounded, and the certificate reserves $4\cdot10^{-11}$ for each of the $465$ pairs for the error. It remains to show that the changed right side is greater than $V$.
+
+\emph{The edges.} For an edge $e=\{i,j\}$ the function $\psi_e$ is divided between the two adjacent faces. In the face with the third corner $o$ one takes
+\begin{equation}\label{eq:incidence}
+ \tfrac12\psi_e(r)\pm B_e(r)-w_e(r)\cos\beta_o-h_o\alpha_o ,\qquad
+ \cos\beta_o=\frac{r_{io}^2+r_{jo}^2-r_{ij}^2}{2r_{io}r_{jo}} .
+\end{equation}
+Here $B_e$ is a transfer with opposite signs in the two faces, $\beta_o$ is the angle of the plane triangle at $o$, $w_e\geq0$ is the same function in both faces, and $h_o\leq0$ is an angle weight. By Proposition~\ref{prop:hinge}(c) the sum of the two terms with $w_e$ is at most $0$. The angles at a vertex add up to $2\pi$, so the terms with $h_o$ add up to $-2\pi\sum_oh_o$, a constant.
+
+\emph{The pairs that are not edges.} By Propositions~\ref{prop:exposed} and~\ref{prop:common} their chords lie in $[0.852,2]$, and even in $[1.049,2]$ if there is no common neighbour. The least value of $\psi_{kl}$ on this interval is used. In $2224$ of the boxes some pairs $\{k,l\}$ are treated together with an edge to which they are opposite. For all vectors $a,b\in\R^3$ we have
+\begin{equation}\label{eq:coupling}
+ 2\ip a{y_k-y_l}-|a|^2\leq r_{kl}^2\leq4-2\ip b{y_k+y_l}+|b|^2 ,
+\end{equation}
+since $|y_k-y_l-a|^2\geq0$ and $|y_k+y_l-b|^2\geq0$. If $a$ and $b$ are fixed relative to the edge $\{i,j\}$, both bounds are sums of a function of the first and a function of the second adjacent face. So a bound of the form $\psi_{kl}(r)\geq A+pr^2-mr^2$ with $p,m\geq0$ can be divided between the two faces. The coefficients $A,p,m$ and the vectors are functions of the chord $r_{ij}$. For one pair $\{k,l\}$ at most one edge is used.
+
+\emph{The sum.} All together the bound is a sum of $58$ functions of one face each, of the least values for the remaining pairs and of constants. The functions of a face are bounded from below as in Section~\ref{sub:interpolation} on the part of the box that belongs to the face. The certificate compares the sum of these bounds with $V$.
+\end{proof}
+
+Since $E(Y)\leq E(\Xs)<V$ for a minimizer, the inequality \eqref{eq:box-bound} says that
+\begin{equation}\label{eq:near}
+ \mu\bigl(T'-\widehat{\mathcal G}(Y)\bigr)>0 .
+\end{equation}
+If $\mu=0$ or $T'=0$, this is a contradiction, and the box contains no minimizer. This is the case for $2823$ boxes. The other $80$ boxes belong to $T^*$. There \eqref{eq:near} gives $\widehat{\mathcal G}(Y)<T'$, and the comparison is applied.
+
+\begin{proposition}[The boxes]\label{prop:boxes}
+Let $Y$ be a minimizer such that one of the $835$ triangulations or its mirror image is a hull triangulation of $Y$ up to relabelling. Then $Y$ is congruent to $\Xs$.
+\end{proposition}
+\begin{proof}
+If the mirror image is a hull triangulation of $Y$, we replace $Y$ by $-Y$. This is an orthogonal image of $Y$ with the same energy. After a relabelling $Y$ lies in one of the $2903$ boxes. By \eqref{eq:near} this is one of the $80$ boxes of $T^*$ with $\mu>0$ and $T'>0$, and $\widehat{\mathcal G}(Y)<T'$. The certificate of the box names one of the three families of Section~\ref{sec:local}. The number $T'$ is at most $T-80\cdot10^{-11}$ for the number $T$ of this family. There are $465$ pairs, and the products of $\Xs$ differ from $10^{-11}C_{ij}$ by less than $10^{-11}$. So $\mathcal G(\Xs,Y)\leq T$. Moreover the intervals of the box and the intervals for the pairs that are not edges lie in the windows of the family. The configuration $Y$ is stationary by Lemma~\ref{lem:stationary}, and $E(Y)\leq E(\Xs)$. So Proposition~\ref{prop:compare} applies, and $Y$ is congruent to $\Xs$.
+\end{proof}
+
+The first family is used in $21$ boxes, the second one in $2$ and the third one in $57$.
+
+{\sloppy In Lean a box and its certificate are a term of the structure \lean{Cert.Data}, and the inequality of Lemma~\ref{lem:box} is the statement \lean{Assembly.Production.Lower8}, which follows from the bounds for the faces by \lean{Node.lowerSum9} in \file{FaceSum9.lean}. The conclusion for a box is \lean{Assembly.Production.pay9} in \file{Payment9.lean}, where \lean{Assembly.Guarded} lists the cases $\mu=0$, $T'=0$ and the use of a family. The division into boxes is \lean{NetPaid.routes8} in \file{AllRoutes8.lean}, the conclusions for all boxes together are \lean{Settlement8.paid} in \file{AllBills8.lean}, and Proposition~\ref{prop:boxes} is \lean{Assembly.Production.settled8} in \file{PaidRoutes8.lean}, which contains the relabelling. For the evaluation the geometry of a face is tabulated once for all boxes. The table consists of $22\,725$ blocks over $23$ common nodes of the chords.\par}
+
+\section{The end of the proof}\label{sec:final}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The first statement is Proposition~\ref{prop:ref}, which also shows that $\Xs$ consists of distinct points. A minimizer exists by Lemma~\ref{lem:exist}. Let $Y$ be a minimizer. By Proposition~\ref{prop:support} the origin is an interior point of its convex hull, so $Y$ has a hull triangulation $T$. By Propositions~\ref{prop:three}, \ref{prop:fours} and~\ref{prop:deg} its degrees lie between $4$ and $8$, vertices of degree $4$ are not adjacent, and at most one vertex has degree $8$. By Proposition~\ref{prop:classes} its class is one of $71$. By Proposition~\ref{prop:search} $T$ or its mirror image is one of $49\,153$ triangulations, and by Proposition~\ref{prop:labels} it is one of the last $835$. So Proposition~\ref{prop:boxes} shows that $Y$ is congruent to $\Xs$.
+
+We have shown that every minimizer is congruent to $\Xs$. By Lemma~\ref{lem:exist} congruent configurations have the same energy, so $E(\Xs)$ is the least energy. Conversely, a configuration that is congruent to $\Xs$ has the energy $E(\Xs)$. If $Z$ is any configuration with $E(Z)=E(\Xs)$, then $Z$ is a minimizer, and by what has been shown $Z$ is congruent to $\Xs$.
+\end{proof}
+
+{\sloppy In Lean the last paragraph is \lean{unique\_of\_minimizers} in \file{Conclusion.lean}. The reduction to the statement that every minimizer with a hull triangulation is congruent to $\Xs$ is \lean{thomson\_31\_of\_classification} and \lean{from\_classify}. The theorem \lean{Solve.final31} in \file{Final31.lean} combines \lean{Solve.Sealed71.component} with \lean{Settlement8.paid} and has no further hypotheses.\par}
+
+\section{The proof in Lean}\label{sec:lean}
+
+\subsection{The main theorem}
+{\sloppy The theorem \lean{Thomson31Points.thomson\_31\_points} of the file \file{Showcase_WithProofs.lean} is Theorem~\ref{thm:main}. It has no hypothesis, and it depends only on the three standard axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound} of Lean. No file uses \lean{native\_decide} or \lean{sorry}, except for the one \lean{sorry} in \file{Showcase.lean}, which contains the statement alone. The proof is in the library \lean{T31} in the folder \file{LeanCode/T31}. There the theorem is \lean{T31.Solve.final31}. A few lemmas in \file{Showcase_WithProofs.lean} translate the definitions of the library into those of the statement.\par}
+
+The statements of this text and those of Lean are not literally the same. In Lean the real numbers of a certificate are integers with fixed units, and a statement may be divided into several theorems. For some certificates the theorem of Lean already contains the conclusion for minimizers.
+
+The folder \file{LeanCode} contains two libraries. \lean{T31Reader} reads stored numbers when a file is compiled; the kernel sees only the numbers that result, so this program does not have to be trusted. \lean{T31} contains the proof. The part \lean{T31.CAP} consists of general checkers for the kernel with their theorems. The modules with the data of the large certificates belong to the part \lean{T31.Certificates}, and they are delivered in compressed form.
+
+In the build that Lean accepted all files were compiled with Lean 4.33.1. It had about $39\,000$ modules, most of them data, and took about $119$ hours of processor time. A second program went through all constants of the compiled files and confirmed that the theorem depends on no other axioms than those named above. For $738$ modules, among them the modules that join the certificates and random samples of the others, the kernel checked all declarations once more.
+
+\subsection{The statements and their theorems}
+Table~\ref{tab:lean} gives the main theorems of Lean and their files in the folder \file{LeanCode/T31}. As before the prefix \lean{T31} is omitted; only the names that begin with \lean{G16} have none.
+
+\begingroup\footnotesize
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{32mm}@{\ \ }>{\raggedright\arraybackslash}p{60mm}@{\ \ }>{\raggedright\arraybackslash}p{42mm}@{}}
+\toprule
+statement&theorems&files\\
+\midrule
+\endfirsthead
+\toprule
+statement&theorems&files\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\noalign{\medskip}
+\caption{The statements and their theorems in Lean.}\label{tab:lean}
+\endlastfoot
+Lemma~\ref{lem:exist}&\lean{exists\_minimizer}, \lean{energy\_congruent}&\file{Minimizer.lean}\\
+Lemma~\ref{lem:stationary}&\lean{stationary\_of\_minimizes}&\file{Stationary.lean}\\
+Proposition~\ref{prop:ref}&\lean{Orbit.exists\_unique\_reference}&\file{OrbitRoot.lean}\\
+&\lean{Orbit.energy\_bounds}, \lean{Orbit.gram\_close}&\file{OrbitValues.lean}\\
+Proposition~\ref{prop:compare}&\lean{Ball.Cert.ball\_sound}&\file{R5/Finish.lean}\\
+&\lean{Ball.Cert.families}&\file{R5/End.lean}\\
+&\lean{Ball.Cert.Packed.exterior}&\file{R5/Packed.lean}\\
+Lemma~\ref{lem:align}&\lean{Ball.gram\_aligned}&\file{Ball/Align.lean}\\
+Lemma~\ref{lem:identity}&\lean{Ball.force\_identity}&\file{Ball/Force.lean}\\
+Lemmas~\ref{lem:pair}, \ref{lem:positive}&\lean{Ball.SlotOK}, \lean{Ball.PosOK}&\file{Ball/Data.lean}, \file{Ball/Duel.lean}\\
+Lemma~\ref{lem:harmonic}&\lean{zonal\_marks}&\file{Harmonic.lean}\\
+Lemma~\ref{lem:two}&\lean{Two.pair\_excluded}&\file{TwoPairScal.lean}\\
+Proposition~\ref{prop:sep}&\lean{Two.separation31}&\file{Separation31.lean}\\
+Lemma~\ref{lem:plane}&\lean{Two.normal\_energy}, \lean{Two.no\_three}&\file{TwoNormal.lean}, \file{TwoThree.lean}\\
+Proposition~\ref{prop:support}&\lean{Two.support31}&\file{Support31.lean}\\
+Proposition~\ref{prop:longest}&\lean{Two.longest31}&\file{Longest31.lean}\\
+Proposition~\ref{prop:side}&\lean{Two.side16\_31}&\file{Side31.lean}\\
+Proposition~\ref{prop:exposed}&\lean{Two.exposure31}&\file{Exposure31.lean}\\
+all bounds of Section~\ref{sec:distances}&\lean{p3}&\file{Bounds.lean}\\
+hull triangulation&\lean{CaseGeometry.chooseFacets}, \lean{CaseGeometry.Faceted.boundary\_tiles}&\file{HullBoundaryTiles.lean}\\
+Proposition~\ref{prop:three}&\lean{noThree31}&\file{NoThree31.lean}\\
+Proposition~\ref{prop:cycle}&\lean{CaseGeometry.Faceted.facial}&\file{Facial.lean}\\
+Lemma~\ref{lem:euler}&\lean{CaseGeometry.Faceted.sphere\_counts}&\file{HullEulerPhysical.lean}\\
+&\lean{CaseGeometry.Faceted.angle\_sum}&\file{HullPhysicalAngles.lean}\\
+Proposition~\ref{prop:hinge}&\lean{opposite\_nonedge}, \lean{free\_lambda}, \lean{turn\_sign}&\file{FanEdge.lean}\\
+Proposition~\ref{prop:unique}&\lean{eligible\_unique}&\file{Crossing.lean}\\
+Proposition~\ref{prop:common}&\lean{common\_of\_min}&\file{R6/Pair31.lean}\\
+Proposition~\ref{prop:onehull}&\lean{Face.Price.hull\_bound}&\file{HullEnergy.lean}\\
+Proposition~\ref{prop:fours}&\lean{CaseGeometry.Faceted.ring\_of\_four}&\file{FourRing.lean}\\
+&\lean{CaseGeometry.Faceted.independent\_four}&\file{FourPatch.lean}\\
+&\lean{test2\_31}&\file{Test2.lean}\\
+Proposition~\ref{prop:deg}&\lean{degree31}, \lean{eights31}&\file{R6/P11.lean}, \file{R6/P12.lean}\\
+Proposition~\ref{prop:classes}&\lean{Census.classify}&\file{Exclusions15.lean}\\
+&\lean{G16.Bridge.negative31}, \lean{G16.Bridge.positive31}&\file{Rates31.lean}\\
+Lemma~\ref{lem:hole}&\lean{Search.Surface.same\_hole}, \lean{Search.Surface.same\_side}, \lean{Search.Surface.all\_covered}&\file{GeoTopo.lean}\\
+Lemma~\ref{lem:pick}&\lean{Search.Surface.pickSeed}&\file{GeoSelect.lean}\\
+Proposition~\ref{prop:search}&\lean{Solve.classify}&\file{Pilot/Surface.lean}\\
+&\lean{Solve.Prepaid.released}&\file{Pilot/AllPaid.lean}\\
+Proposition~\ref{prop:labels}&\lean{Labels.Shelf.routed}, \lean{Labels.Shelf.charges}, \lean{Exit6.inRoute}&\file{PublicShelf.lean}\\
+&\lean{Exit6.end\_order}&\file{End835.lean}\\
+Lemma~\ref{lem:box}&\lean{Node.lowerSum9}&\file{FaceSum9.lean}\\
+Proposition~\ref{prop:boxes}&\lean{Settlement8.paid}&\file{AllBills8.lean}\\
+&\lean{Assembly.Production.settled8}&\file{PaidRoutes8.lean}\\
+Theorem~\ref{thm:main}&\lean{Solve.Prepaid.finalSearch}&\file{Pilot/AllPaid.lean}\\
+&\lean{Solve.Sealed71.component}&\file{Pilot/G2Done71.lean}\\
+&\lean{Solve.final31}&\file{Final31.lean}\\
+\end{longtable}
+\endgroup
+
+\subsection{The certificates}
+Table~\ref{tab:certs} lists the certificates. For each of them there is a checker, a function that the kernel evaluates, and a theorem that derives the statement on real numbers from the result ``true''. The table gives this theorem.
+
+\begingroup\footnotesize
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{38mm}@{\ \ }>{\raggedright\arraybackslash}p{47mm}@{\ \ }>{\raggedright\arraybackslash}p{49mm}@{}}
+\toprule
+statement&theorem of the checker&data\\
+\midrule
+\endfirsthead
+\toprule
+statement&theorem of the checker&data\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\noalign{\medskip}
+\caption{The certificates, the theorems of their checkers and their size.}\label{tab:certs}
+\endlastfoot
+reference point (Proposition~\ref{prop:ref})&\lean{Orbit.defect\_norm}, \lean{Orbit.energy\_bounds}&a point of $\mathbb Q^{10}$, a matrix of order $10$, and $465$ products\\
+comparison (Proposition~\ref{prop:compare})&\lean{Ball.Cert.pos\_ok}, \lean{Ball.duel}&three families, each with $94$ vectors in $\R^{11}$, about $2000$ boxes and a matrix of order $279$\\
+distances (Section~\ref{sec:distances})&\lean{Two.pair\_excluded}, \lean{Two.no\_three}, \lean{Two.no\_two}, \lean{Two.four\_contra}&coefficients of polynomials of degree at most $17$ and points of division\\
+degree three (Proposition~\ref{prop:three})&\lean{Fan.noThree\_of}&four series of $18$ coefficients\\
+adjacent vertices of degree four (Proposition~\ref{prop:fours})&\lean{Quad.sufficient}&one set of data for the energy bound\\
+large degrees (Proposition~\ref{prop:deg})&\lean{Rims.at\_most\_eight}, \lean{Rims.at\_most\_one}&three certificates\\
+classes and prices (Proposition~\ref{prop:classes})&\lean{G16.Bridge.negative31}, \lean{G16.Bridge.positive31}&$388$ certificates and, for nine of the prices, the table of the next row\\
+values of the faces in the search (Section~\ref{sub:stop})&\lean{G16.ProdA.delivered}&one table\\
+search (Proposition~\ref{prop:search})&\lean{Solve.classify}&$890$ million steps, $49\,153$ triangulations\\
+labels (Proposition~\ref{prop:labels})&\lean{Labels.Plain.deletes}, \lean{Labels.Mix.deletes}&two tables and $48\,318$ assignments of labels\\
+boxes (Proposition~\ref{prop:boxes})&\lean{Node.lowerSum9}, \lean{Assembly.Production.pay9}&$2903$ boxes for $835$ triangulations\\
+\end{longtable}
+\endgroup
+
+\end{document}
