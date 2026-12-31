@@ -10,11 +10,24 @@ planes of symmetry through this axis, and of two sets of six points, and it is d
 numbers, which are the only numbers in a box of side length $10^{-5}$ for which the thirty-one points
 are in equilibrium.
 
+The shape of the minimizer is as follows. Its symmetry group has six elements: the identity, the
+rotations by $120^\circ$ and $240^\circ$ about an axis, and the reflections in three planes that
+contain this axis. The two rotations fix only the point on the axis and permute the other thirty in
+cycles of three. Each reflection fixes seven points, the point on the axis and one point of each of the
+six triples, and exchanges the other twenty-four in pairs. As the group contains reflections, the
+minimizer is not chiral: its mirror image arises from it by a rotation. The points are the vertices of
+a convex polyhedron with 87 edges and 58 faces, all of them triangles. The axis passes through one of
+the points and, on the opposite side, through the centre of a face, whose corners form one of the six
+triples. Twelve of the points, namely four of the six triples, have five neighbours, the other nineteen
+have six.
+
+That these six maps are symmetries can be read off from the form of the points, see the table below.
+That there are no others, and the edges and the faces, were computed from the ten numbers of the
+theorem. They are not part of the theorem.
+
 ![The minimizer for 31 points on the unit sphere, rotating about its axis of threefold symmetry.](Visualization/thomson-31-minimizer.svg)
 
-The picture shows the convex hull of the minimizer. It is a polyhedron with 87 edges and 58 triangular
-faces. Twelve of the points have five neighbours, the other nineteen have six. The program that draws
-the picture computes the edges and the faces; they are not part of the theorem.
+The picture shows this polyhedron.
 
 ## Preliminaries
 
